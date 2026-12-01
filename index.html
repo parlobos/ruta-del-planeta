@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Ruta del Planeta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1626;--bg2:#10233a;--panel:#142c47;--panel2:#1b3a5c;--line:#2b4d73;
+  --fg:#f1f6fb;--mut:#9db4cc;--pri:#ffc933;--priI:#2a1d00;--ok:#2fd27a;--no:#ff5a5f;--mid:#4aa8ff;
+  --font:'Nunito','Segoe UI',system-ui,sans-serif;--disp:'Baloo 2','Nunito','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--font);-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(1200px 700px at 80% -10%,#17406a 0%,transparent 60%),var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.1}
+.small{font-size:.85rem;color:var(--mut)}
+.lead{font-size:1.05rem;color:#d4e2f1;line-height:1.45;margin:.4rem 0}
+.err{color:var(--no);font-weight:700}
+a{color:var(--pri)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);background:#fff;color:#111;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:.55rem .95rem;font-weight:800;transition:transform .08s,background .15s}
+.btn:hover{background:#245080}.btn:active{transform:scale(.97)}
+.btn.sm{padding:.35rem .7rem;font-size:.85rem;border-radius:10px}
+.btn.big{padding:.85rem 1.4rem;font-size:1.15rem;border-radius:14px}
+.btn.huge{padding:1.2rem 2rem;font-size:1.5rem;border-radius:18px;margin-top:1rem}
+.btn.pri{background:var(--pri);color:var(--priI);border-color:#e8b01a}.btn.pri:hover{background:#ffd75e}
+.btn.no{background:#4a2330;border-color:#7a3446}.btn.no:hover{background:#6a2d3e}
+.btn.mid{background:#17406a;border-color:#2a68a3}
+.btn[disabled]{opacity:.5;cursor:default}
+label.btn{display:inline-block}
+
+/* ---------- landing ---------- */
+.landing{min-height:100%;display:grid;place-items:center;padding:20px}
+.lcard{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;max-width:440px;width:100%;box-shadow:0 20px 60px #0008;text-align:center;display:flex;flex-direction:column;gap:12px}
+.lcard h1{font-size:2rem}
+.fld{display:flex;flex-direction:column;gap:6px;text-align:left;font-weight:800;color:var(--mut);font-size:.9rem}
+.fld input,#code{background:#0a1626;border:2px solid var(--line);border-radius:12px;padding:.8rem 1rem;font-size:1.3rem;font-weight:800;color:#fff;letter-spacing:.05em}
+#code{text-transform:uppercase;text-align:center;letter-spacing:.4em;font-size:1.8rem}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.teampick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tp{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:left;background:#0e2036;border:2px solid var(--line);border-radius:14px;padding:.6rem .7rem}
+.tp span{font-size:1.5rem}.tp b{font-size:.92rem;line-height:1.1}.tp em{font-style:normal;color:var(--mut);font-weight:800}
+.tp.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 25%,#0e2036);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 40%,transparent)}
+
+/* ---------- vista estudiante ---------- */
+.phone{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-bottom:20px}
+.ph{display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 55%,#0a1626),#0a1626);border-bottom:3px solid var(--c);position:sticky;top:0;z-index:5}
+.ph .pe{font-size:2rem}.ph b{font-family:var(--disp);font-size:1.2rem}.ph small{display:block;color:#dbe8f5;opacity:.85}
+.ph .pp{margin-left:auto;text-align:right}.ph .pp b{font-size:1.6rem;color:var(--pri)}
+.pm{padding:14px 16px;display:flex;flex-direction:column;gap:14px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.pcard.center{text-align:center;align-items:center}
+.pcard.win{border-color:var(--ok);background:linear-gradient(#0f3a2a,var(--panel))}
+.pcard.lose{border-color:var(--no);background:linear-gradient(#3b1a24,var(--panel))}
+.bigemoji{font-size:3.2rem;line-height:1}
+.cat{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:800;font-size:.85rem}
+.cat span{background:var(--cc,#334);color:#06121f;padding:3px 10px;border-radius:99px}
+.cat em{font-style:normal;color:var(--mut)}.cat b{margin-left:auto;color:var(--pri)}
+.qtext{font-size:1.35rem;line-height:1.25;font-weight:700}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;text-align:left;background:#0e2036;border:2px solid var(--line);border-radius:14px;padding:.75rem .8rem;font-weight:700;line-height:1.25}
+.opt .L{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--panel2);font-family:var(--disp);font-size:1.1rem}
+button.opt:active{transform:scale(.98)}
+.opt.sel{border-color:var(--pri);background:#3a3010}.opt.sel .L{background:var(--pri);color:var(--priI)}
+.opt.hid{opacity:.25;text-decoration:line-through}
+.sent{color:var(--ok);font-weight:800;text-align:center;margin:0}
+.timer{position:relative;height:14px;background:#0a1626;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,#4aa8ff,#2fd27a);border-radius:99px;transition:width .3s linear}
+.timer i.low{background:linear-gradient(90deg,#ffb020,#ff5a5f)}
+.timer b{position:absolute;right:8px;top:-4px;font-size:.8rem}
+.wild{border-top:1px dashed var(--line);padding-top:10px}.wild div{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.expl{background:#0e2036;border-left:4px solid var(--pri);border-radius:10px;padding:10px 12px;margin:0}
+.expl p{margin:.3rem 0 0;color:#d4e2f1}
+.fx{margin:6px 0 0;padding-left:1.2rem;text-align:left;color:#d4e2f1}
+.rank{background:var(--panel);border-radius:16px;padding:12px 14px;border:1px solid var(--line)}
+.rank h3{font-size:1rem;color:var(--mut);margin-bottom:6px}
+.rrow{display:grid;grid-template-columns:1.5rem 1fr auto;gap:8px;padding:5px 6px;border-radius:8px;border-left:4px solid var(--c)}
+.rrow.me{background:#1e4268}
+.who{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#0e2036;border:1px solid var(--line);padding:3px 10px;border-radius:99px;font-size:.85rem;font-weight:700;color:var(--mut);display:inline-flex;gap:6px;align-items:center}
+.chip.done{background:color-mix(in srgb,var(--ok) 22%,#0e2036);color:#d9ffe9;border-color:var(--ok)}
+.chip button{background:none;border:0;color:var(--no);font-weight:900;padding:0}
+
+/* ---------- vista profesor / proyector ---------- */
+.host{height:100vh;display:flex;flex-direction:column;padding:10px 14px;gap:10px;max-width:1900px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}.brand .globe{font-size:2.2rem}
+.brand b{font-family:var(--disp);font-size:1.6rem;display:block;line-height:1}.brand small{color:var(--mut)}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.roomchip{background:var(--pri);color:var(--priI);padding:5px 14px;border-radius:99px;font-weight:800}.roomchip b{font-family:var(--disp);font-size:1.3rem;letter-spacing:.2em}
+.net{font-size:.8rem;font-weight:800;padding:3px 10px;border-radius:99px;background:#3a2028;color:#ff9aa0}.net.on{background:#12382a;color:#7fe7b0}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px}
+.left{height:100%;aspect-ratio:1;min-height:0}
+.right{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:2px}
+.ctrl{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap;padding-top:2px}
+.cfg{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--mut);font-size:.9rem;margin-right:auto}
+.cfg+.cfg{margin-right:0}.cfg:nth-of-type(3){margin-right:auto}
+.cfg select{background:#0e2036;border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+
+.board{height:100%;aspect-ratio:1;display:grid;grid-template:repeat(7,1fr)/repeat(7,1fr);gap:5px;position:relative}
+.tile{position:relative;background:color-mix(in srgb,var(--tc) 22%,var(--panel));border:2px solid color-mix(in srgb,var(--tc) 70%,#000);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:visible}
+.tile .ti{font-size:clamp(1rem,2.6vh,1.8rem);line-height:1}
+.tile .tn{font-size:clamp(.5rem,1.2vh,.8rem);font-weight:800;color:#dbe8f5;letter-spacing:.04em;text-transform:uppercase}
+.tile.on{box-shadow:0 0 0 4px var(--pri),0 0 24px var(--pri);z-index:2}
+.tile.start{background:#2a3a52}
+.tokens{position:absolute;inset:auto 0 3px 0;display:flex;justify-content:center;flex-wrap:wrap;gap:1px}
+.tok{width:clamp(18px,3.2vh,32px);height:clamp(18px,3.2vh,32px);border-radius:50%;background:var(--c);border:2px solid #fff;display:grid;place-items:center;font-style:normal;font-size:clamp(.65rem,1.8vh,1.1rem);box-shadow:0 2px 6px #0008;transition:transform .2s}
+.tok.act{transform:scale(1.25);z-index:3}
+.center{grid-area:2/2/7/7;background:radial-gradient(circle at 50% 40%,#1c4a78,#0f2742);border-radius:22px;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:10px}
+.cbig{font-size:clamp(3rem,12vh,7rem)}.ctitle{font-family:var(--disp);font-size:clamp(1.4rem,4.5vh,2.6rem)}.csub{color:var(--mut);font-weight:700;font-size:clamp(.8rem,1.8vh,1.1rem)}
+.cround{color:var(--mut);font-weight:800;text-transform:uppercase;letter-spacing:.1em;font-size:clamp(.7rem,1.6vh,1rem)}
+.cteam{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--c) 30%,#0a1626);border:3px solid var(--c);padding:4px 18px;border-radius:99px;font-family:var(--disp);font-size:clamp(1.1rem,3.4vh,2rem)}
+.cdie{font-size:clamp(3rem,12vh,7rem);line-height:1;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3) rotate(-120deg);opacity:0}70%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.card.q{border-top:6px solid var(--cc)}
+.card h2.qtext{font-size:clamp(1.3rem,3.3vh,2.2rem);font-weight:800}
+.card .opts{gap:8px}
+.card .opt{position:relative;overflow:hidden;grid-template-columns:auto 1fr auto;font-size:clamp(1rem,2.4vh,1.5rem);padding:.7rem 1rem}
+.card .opt .bar{position:absolute;left:0;bottom:0;height:5px;width:100%;background:transparent}
+.card .opt .bar i{display:block;height:100%;background:var(--mid);transition:width .3s}
+.card .opt .n{font-family:var(--disp);font-size:1.4rem;color:var(--mut)}
+.card .opt.ok{border-color:var(--ok);background:#0f3a2a}.card .opt.ok .L{background:var(--ok);color:#042a18}
+.card .opt.no{opacity:.45}
+.card .opt.hid{opacity:.2}
+.prog{color:var(--mut);font-weight:700}.prog b{color:var(--fg)}
+.card .who .chip{font-size:.9rem}
+.card.turn,.card.o,.card.ev,.card.end{text-align:center;align-items:center}
+.card.turn h2,.card.end h2{font-size:clamp(1.6rem,4.4vh,3rem)}
+.trs{display:flex;gap:8px;flex-wrap:wrap}
+.tr{padding:5px 12px;border-radius:99px;font-weight:800;background:#0e2036;border:2px solid var(--c)}
+.tr.ok{background:color-mix(in srgb,var(--ok) 20%,#0e2036)}.tr.no{opacity:.7}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px}
+.srow{background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:6px 10px 6px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.srow.me{background:#1e4268;box-shadow:0 0 0 2px var(--pri)}
+.s1{display:flex;align-items:center;gap:6px}
+.srow .sp{color:var(--mut);font-weight:800;font-size:.8rem}.srow .se{font-size:1.3rem}
+.srow .spts{font-family:var(--disp);font-size:1.9rem;margin-left:auto;color:var(--pri);line-height:1}
+.srow .sn{font-weight:800;font-size:.9rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .sb{height:6px;background:#0a1626;border-radius:99px;overflow:hidden}.srow .sb i{display:block;height:100%;background:var(--c);transition:width .4s}
+.s3{display:flex;align-items:center;gap:6px;min-height:22px}.s3 small{color:var(--mut);font-size:.72rem}
+.srow .sw{display:flex;gap:3px}.srow .sw i{font-style:normal;background:#0e2036;border-radius:8px;padding:0 5px;font-size:.8rem}
+.adj{display:flex;gap:2px;margin-left:auto;opacity:.2;transition:.15s}.srow:hover .adj{opacity:1}
+.adj button{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);background:#0e2036;font-weight:900;line-height:1;padding:0}
+.log{color:var(--mut);font-size:.9rem;display:flex;flex-direction:column;gap:2px}
+.log div:first-child{color:var(--fg);font-weight:700}
+
+.lobby .join{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.qrbox{background:#fff;padding:12px;border-radius:16px;display:grid;place-items:center;min-width:244px;min-height:244px}
+#qr img,#qr canvas{display:block;max-width:100%}
+.jinfo{text-align:left}.jinfo .url{font-weight:800;font-size:clamp(1rem,2.4vh,1.6rem);color:var(--pri);word-break:break-all}
+.code{font-family:var(--disp);font-size:clamp(3.5rem,13vh,8rem);letter-spacing:.2em;color:#fff;line-height:1;margin:.2rem 0}
+.teamsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tcard{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel));border-radius:16px;padding:10px 12px;min-height:90px}
+.th{display:flex;gap:8px;align-items:center;margin-bottom:6px}.th span{font-size:1.5rem}.th b{font-family:var(--disp);font-size:1.15rem}.th em{margin-left:auto;font-style:normal;font-family:var(--disp);font-size:1.4rem}
+.podium{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin:10px 0;flex-wrap:wrap}
+.pod{background:color-mix(in srgb,var(--c) 28%,#0a1626);border:3px solid var(--c);border-radius:18px;padding:12px 18px;min-width:150px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pod.p1{padding-top:26px;padding-bottom:26px;transform:translateY(-8px)}
+.pod .medal{font-size:2.4rem}.pod .pe{font-size:2rem}.pod b{font-family:var(--disp);font-size:1.2rem}.pod span{font-size:1.4rem;color:var(--pri);font-weight:800}
+
+/* ---------- editor del banco ---------- */
+.modal{position:fixed;inset:0;background:#000b;display:none;z-index:50;padding:16px;overflow:auto}
+.modal.on{display:block}
+.mbox{max-width:980px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.mhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg2);z-index:2}
+.mhead h2{font-size:1.4rem}.mtabs{display:flex;gap:6px;margin-left:auto}.mtabs button{background:#0e2036;border:1px solid var(--line);border-radius:10px;padding:.4rem .8rem;font-weight:800}
+.mtabs button.on{background:var(--pri);color:var(--priI)}
+.mbody{padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.mtools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mtools select,#imp,.qform input,.qform textarea,.drow textarea{background:#0a1626;border:1px solid var(--line);border-radius:10px;padding:.5rem .7rem;width:100%}
+.mtools select{width:auto}
+.qlist{display:flex;flex-direction:column;gap:6px}
+.qitem{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.qitem summary{display:flex;gap:10px;align-items:center;padding:8px 12px;cursor:pointer;list-style:none}
+.qitem summary::-webkit-details-marker{display:none}
+.qc{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:color-mix(in srgb,var(--c) 40%,#0a1626)}
+.qt{font-weight:700;flex:1;min-width:0}.qitem summary em{font-style:normal;color:var(--mut);font-size:.8rem;white-space:nowrap}
+.qform{padding:4px 14px 14px;display:grid;gap:8px}
+.qform label{display:flex;flex-direction:column;gap:3px;font-weight:700;font-size:.82rem;color:var(--mut)}
+.drow{display:flex;gap:8px;align-items:flex-start}
+#imp{font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+
+/* ---------- pantallas angostas ---------- */
+@media (max-width:1000px){
+  .host{height:auto;min-height:100vh}
+  .main{grid-template-columns:1fr}
+  .left{height:auto;width:min(100%,640px);margin:0 auto}
+  .board{height:auto;width:100%}
+  .lobby .join{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+</style></head><body>
+<div id="app"></div><div id="modal" class="modal"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ===== Banco base: La Ruta del Planeta (3° medio CpC) =====
+   Pregunta: Q(categoria, tema, enunciado, CORRECTA, mala1, mala2, mala3, explicacion)
+   Mito o realidad: M(tema, enunciado, esMito, explicacion)
+   Las alternativas se barajan solas en cada partida. */
+const Q=(cat,tema,q,ok,b1,b2,b3,e)=>({cat,tema,q,ok,bad:[b1,b2,b3],e});
+const M=(tema,q,mito,e)=>({cat:'mito',tema,q,mito:!!mito,e});
+
+const BANCO_BASE={
+preguntas:[
+/* ---------- CAMBIO CLIMÁTICO ---------- */
+Q('clima','Efecto invernadero','¿Qué es el efecto invernadero?','Un proceso natural en que ciertos gases de la atmósfera retienen parte del calor que emite la Tierra','Un agujero en la atmósfera por donde entra más radiación solar','La lluvia ácida que cae sobre los cultivos','El calor que sale del interior de la Tierra por los volcanes','Los gases de efecto invernadero absorben y vuelven a emitir parte de la radiación infrarroja de la superficie, y eso mantiene templado el planeta.'),
+Q('clima','Efecto invernadero','Sin el efecto invernadero natural, la temperatura media de la Tierra sería cercana a…','−18 °C','+35 °C','+15 °C','+60 °C','Con el efecto invernadero natural la media es de unos +15 °C. Sin él sería cercana a −18 °C. El problema es su intensificación por actividades humanas.'),
+Q('clima','Efecto invernadero','¿Cuál de estos gases NO es un gas de efecto invernadero importante?','Oxígeno (O₂)','Dióxido de carbono (CO₂)','Metano (CH₄)','Óxido nitroso (N₂O)','El O₂ y el N₂, los gases más abundantes del aire, no retienen calor de forma significativa.'),
+Q('clima','Causas','¿Qué actividad humana aporta más CO₂ a la atmósfera?','Quemar combustibles fósiles (carbón, petróleo y gas)','La respiración de las personas','Andar en bicicleta','Cultivar hortalizas en un huerto','La quema de combustibles fósiles libera carbono que estuvo almacenado millones de años.'),
+Q('clima','Causas','¿Qué gas de efecto invernadero se asocia a la ganadería y a los rellenos sanitarios?','Metano (CH₄)','Helio (He)','Argón (Ar)','Neón (Ne)','El metano se produce en la digestión del ganado y en la descomposición de residuos sin oxígeno. Retiene mucho más calor que el CO₂, aunque dura menos en la atmósfera.'),
+Q('clima','Clima y tiempo','«Hoy llueve en Rengo» describe…','El tiempo atmosférico','El clima de la zona','El cambio climático','El calentamiento global','El tiempo es el estado de la atmósfera en un momento. El clima es el promedio de muchos años (30 o más).'),
+Q('clima','Calentamiento global','¿Qué describe mejor el calentamiento global?','El aumento de la temperatura media del planeta observado en las últimas décadas','El calor de una ola de calor en una sola ciudad','El enfriamiento de los polos','El cambio de estaciones durante el año','Es el aumento sostenido de la temperatura media global, hoy cerca de 1,1 °C sobre la era preindustrial.'),
+Q('clima','Cambio climático','¿Qué es el cambio climático?','Un cambio de largo plazo en los patrones del clima: temperatura, lluvias, hielos y eventos extremos','Un cambio de temperatura de un día para otro','Un fenómeno que ocurre solo en verano','El cambio de la hora oficial del país','Incluye mucho más que la temperatura: lluvias, glaciares, nivel del mar y frecuencia de eventos extremos.'),
+Q('clima','Cambio climático y calentamiento global','¿Cuál es la relación entre calentamiento global y cambio climático?','El calentamiento global es una parte del cambio climático: al subir la temperatura media cambian lluvias, hielos y eventos extremos','Son exactamente lo mismo y no hay ninguna diferencia','El cambio climático ocurre primero y nunca produce calentamiento','No tienen ninguna relación','Se usan a veces como sinónimos, pero el calentamiento global es solo uno de los cambios del sistema climático.'),
+Q('clima','Consecuencias','El deshielo de glaciares y la expansión térmica del agua provocan…','Aumento del nivel del mar','Disminución de la temperatura del océano','Más hielo en los polos','Menos evaporación del agua','El agua más caliente ocupa más volumen y el hielo de tierra firme que se derrite suma agua al océano.'),
+Q('clima','Consecuencias en Chile','¿Qué consecuencia ya se observa en la zona central de Chile?','Una megasequía: más de una década con déficit de lluvias','Selvas tropicales en la cordillera','Nevadas diarias en verano','La desaparición total del invierno','Desde 2010 la zona central tiene un déficit de lluvias persistente, con efectos en el agua, la agricultura y los incendios.'),
+Q('clima','Consecuencias','La acidificación de los océanos ocurre porque…','Los océanos absorben CO₂ de la atmósfera y baja su pH','Aumenta la sal por la evaporación','Los peces liberan ácidos al nadar','El Sol rompe el agua en hidrógeno y oxígeno','El CO₂ disuelto forma ácido carbónico. Eso afecta a conchas, corales y plancton.'),
+Q('clima','Consecuencias','Los incendios forestales son más probables con…','Altas temperaturas, sequía y viento','Lluvias constantes y frío','Humedad alta y suelos mojados','Nieve en la montaña','Calor, vegetación seca y viento son la receta del fuego. El cambio climático los hace más frecuentes e intensos.'),
+Q('clima','Acuerdos','El Acuerdo de París busca limitar el aumento de la temperatura media global muy por debajo de…','2 °C sobre la era preindustrial (con esfuerzos por llegar a 1,5 °C)','10 °C','0,1 °C','5 °C','Es el compromiso internacional de 2015 para reducir emisiones y evitar los peores efectos del calentamiento.'),
+Q('clima','Mitigación y adaptación','¿Cuál es una medida de MITIGACIÓN?','Reemplazar una central a carbón por energía solar','Construir un muro contra el aumento del mar','Cambiar cultivos por otros resistentes a la sequía','Crear un sistema de alerta de olas de calor','Mitigar es reducir las emisiones o aumentar la captura de gases. Adaptarse es reducir los daños que ya vienen.'),
+Q('clima','Mitigación y adaptación','¿Cuál es una medida de ADAPTACIÓN?','Instalar riego eficiente y cultivar especies resistentes a la sequía','Cambiar el auto a combustión por una bicicleta','Reciclar vidrio','Usar luces LED','Adaptación: ajustarse a los efectos que ya ocurren o ocurrirán, para sufrir menos daño.'),
+Q('clima','Huella de carbono','¿Qué mide la huella de carbono?','Los gases de efecto invernadero que emite una persona, producto o actividad (en CO₂ equivalente)','El peso de los zapatos de una persona','Cuántos árboles hay en una ciudad','La cantidad de basura de un vertedero','Permite comparar impactos: transporte, alimentación, energía y consumo.'),
+Q('clima','Sumideros','Un sumidero de carbono es…','Un sistema que absorbe más CO₂ del que emite, como bosques y océanos','Una fábrica que emite CO₂','Un contenedor de basura','Un tipo de combustible','Los bosques absorben CO₂ al hacer fotosíntesis, por eso la deforestación agrava el problema.'),
+Q('clima','Causas','La deforestación contribuye al cambio climático porque…','Se pierde un sumidero de CO₂ y se libera el carbono almacenado','Los árboles producen CO₂ al crecer','Baja el oxígeno del planeta a cero','No tiene ningún efecto','Talar y quemar bosques libera carbono y reduce la capacidad de absorber más.'),
+Q('clima','Efecto invernadero','Sobre el agujero de la capa de ozono y el efecto invernadero, ¿qué es correcto?','Son problemas distintos: el ozono estratosférico filtra radiación UV y el efecto invernadero retiene calor','Son el mismo fenómeno','El agujero de ozono causa todo el calentamiento','Se arreglan con exactamente la misma medida','Es una confusión muy común. Los CFC dañan el ozono y además son gases de efecto invernadero, pero los fenómenos no son iguales.'),
+Q('clima','Datos','Antes de la Revolución Industrial el CO₂ atmosférico era cercano a 280 ppm. Hoy es aproximadamente…','420 ppm','280 ppm, igual que antes','100 ppm','1.000 ppm','La concentración subió cerca de un 50 % por la quema de combustibles fósiles y el cambio de uso del suelo.'),
+Q('clima','Economía circular','La economía LINEAL sigue el esquema…','Extraer, producir, usar y desechar','Reducir, reutilizar, reciclar y regenerar','Reparar, compartir y reciclar','Producir, reciclar y volver a producir','Es el modelo «de la cuna a la basura»: consume recursos y genera residuos sin cerrar el ciclo.'),
+Q('clima','Economía circular','¿Cuál es la idea central de la economía circular?','Mantener productos y materiales en uso el mayor tiempo posible y reducir residuos desde el diseño','Producir más para vender más','Enterrar los residuos en rellenos sanitarios','Cambiar los productos cada año','Se busca eliminar residuos y contaminación, mantener materiales en uso y regenerar sistemas naturales.'),
+Q('clima','Economía circular','¿Cuál es un ejemplo de economía circular?','Un taller que repara celulares en vez de desecharlos','Comprar un producto desechable cada semana','Quemar neumáticos usados','Abandonar baterías en un sitio eriazo','Reparar y reutilizar alarga la vida útil y evita residuos.'),
+Q('clima','Economía circular','La obsolescencia programada consiste en…','Diseñar productos para que dejen de funcionar o queden anticuados en poco tiempo','Diseñar productos que duren décadas','Un método de reciclaje de plásticos','Un impuesto a las industrias limpias','Va en contra de la economía circular porque empuja a desechar y comprar de nuevo.'),
+Q('clima','Economía circular','La Ley REP (Ley 20.920) exige que…','Productores e importadores de productos prioritarios se hagan cargo de recuperar y valorizar sus residuos','Los consumidores paguen una multa por cada bolsa','Se cierren todos los vertederos del país','Se prohíba todo plástico','REP significa Responsabilidad Extendida del Productor. Es una ley chilena de 2016 sobre gestión de residuos y fomento al reciclaje.'),
+Q('clima','Economía circular','¿Cuál NO es un producto prioritario de la Ley REP?','Zapatos de cuero','Neumáticos','Envases y embalajes','Pilas y baterías','Los productos prioritarios son: aceites lubricantes, aparatos eléctricos y electrónicos, baterías, envases y embalajes, neumáticos y pilas.'),
+Q('clima','Economía circular','En la jerarquía de manejo de residuos, la mejor opción es…','Prevenir y reducir la generación de residuos','Eliminarlos en un relleno sanitario','Quemarlos sin control','Reciclar sin haber reducido nada','Lo más sustentable es no generar el residuo. Después vienen reutilizar, reciclar, valorizar y, al final, eliminar.'),
+Q('clima','Chile','La Ley Marco de Cambio Climático de Chile (Ley 21.455) fija la meta de ser carbono neutral al año…','2050','2030','2100','2025','Carbono neutral significa emisiones netas cero: lo que se emite se compensa con lo que se captura.'),
+Q('clima','Causas','Reducir el consumo de carne roja ayuda al clima porque…','La ganadería emite metano y necesita mucha tierra y agua','La carne roja absorbe CO₂','Los animales de granja no emiten gases','No hay ninguna relación','La ganadería es una fuente importante de metano y una causa de deforestación.'),
+
+/* ---------- SEGURIDAD Y PREVENCIÓN ---------- */
+Q('seg','Ingredientes activos','¿Qué es el ingrediente activo de un producto?','La sustancia responsable de su efecto principal','El colorante del envase','El material de la botella','El saborizante','Los demás componentes (excipientes) dan sabor, volumen o estabilidad.'),
+Q('seg','Ingredientes activos','Un jarabe dice «paracetamol 160 mg/5 mL, sorbitol, saborizante y agua». ¿Cuál es el ingrediente activo?','Paracetamol','Sorbitol','Saborizante','Agua','El paracetamol es la sustancia que alivia el dolor y la fiebre. Los otros son excipientes.'),
+Q('seg','Ingredientes activos','Dos remedios con nombres comerciales distintos contienen paracetamol. ¿Qué riesgo hay si tomas ambos?','Duplicar la dosis del mismo ingrediente activo','Ninguno, porque son marcas distintas','Se anulan entre sí','Pierden su efecto','Por eso es útil leer el ingrediente activo y no solo el nombre comercial.'),
+Q('seg','Concentración','«Hipoclorito de sodio 5 % m/v» significa que hay…','5 g de hipoclorito por cada 100 mL de producto','5 mL de agua por cada 100 g de hipoclorito','5 g de hipoclorito por cada litro','Que el 5 % del envase es plástico','m/v es masa de soluto en volumen de solución: 5 g en 100 mL.'),
+Q('seg','Mezclas peligrosas','¿Por qué no se debe mezclar cloro con un limpiador que contiene amoníaco?','Reaccionan y liberan gases tóxicos (cloraminas)','Se neutralizan y quedan inofensivos','Se potencian sin ningún riesgo','Solo cambia el color del líquido','Nunca mezcles productos de limpieza: la composición determina la reactividad.'),
+Q('seg','pH','Una sustancia con pH menor que 7 es…','Ácida','Básica o alcalina','Neutra','Radiactiva','pH 7 es neutro. Bajo 7 es ácida y sobre 7 es básica.'),
+Q('seg','pH','Se midió el pH de cuatro productos: X = 1, Y = 7, Z = 4 y W = 10. ¿Cuál tiene mayor riesgo de corrosión según el pH?','X (pH 1)','Y (pH 7)','Z (pH 4)','W (pH 10)','Mientras más lejos de 7 (hacia 0 o hacia 14), mayor es la capacidad de dañar tejidos. X es el más alejado.'),
+Q('seg','pH','Un producto con pH 3 es ___ más ácido que uno con pH 4.','10 veces','3 veces','Igual de ácido','100 veces','La escala de pH es logarítmica: cada unidad cambia la acidez por un factor de 10.'),
+Q('seg','pH','Un producto de pH 12 es…','Básico o alcalino, y puede ser corrosivo','Ácido e inofensivo','Neutro','Un gas','Los limpiadores de cañerías y algunos desengrasantes son muy básicos y dañan la piel y los ojos.'),
+Q('seg','pH','Un alcohol puro tiene pH cercano a 7. ¿Significa que es inofensivo?','No: puede ser inflamable y tóxico; el pH solo anticipa la corrosividad','Sí: pH 7 asegura que no hay ningún peligro','Sí: lo neutro nunca se enciende','No: su pH es mayor que 14','El pH informa sobre acidez o basicidad, no sobre inflamabilidad ni toxicidad.'),
+Q('seg','DL50','¿Qué significa DL50?','La dosis que resulta letal para el 50 % de una población de prueba','La dosis que cura al 50 % de los pacientes','La dosis diaria recomendada','Cincuenta dosis seguras','Se determina en estudios con animales y se expresa en mg de sustancia por kg de masa corporal.'),
+Q('seg','DL50','Tres sustancias tienen DL50 oral de A = 20 mg/kg, B = 500 mg/kg y C = 3.000 mg/kg. ¿Cuál es la más tóxica?','A','B','C','Las tres son igual de tóxicas','La relación es inversa: a menor DL50, menos cantidad basta para ser letal y mayor es la toxicidad.'),
+Q('seg','DL50','Según el SGA, una sustancia con DL50 oral de 250 mg/kg pertenece a la categoría…','3: tóxico (50 a 300 mg/kg)','1: extremadamente tóxico (5 mg/kg o menos)','4: nocivo (300 a 2.000 mg/kg)','5: de bajo riesgo (2.000 a 5.000 mg/kg)','Las categorías orales del SGA: 1 (≤5), 2 (5–50), 3 (50–300), 4 (300–2.000) y 5 (2.000–5.000 mg/kg).'),
+Q('seg','DL50','¿En qué unidad se expresa habitualmente la DL50?','mg de sustancia por kg de masa corporal (mg/kg)','Grados Celsius','Moles por litro (mol/L)','Kilómetros por hora','Permite comparar toxicidad entre organismos de distinto tamaño.'),
+Q('seg','Pictogramas','Un pictograma de una llama advierte que el producto es…','Inflamable','Corrosivo','Tóxico por ingestión','Peligroso para el medio acuático','Hay que mantenerlo lejos del fuego, chispas y calor.'),
+Q('seg','Pictogramas','El pictograma que muestra un líquido que daña una mano y un metal indica…','Corrosión: daña la piel, los ojos o los metales','Gas a presión','Peligro para el medio ambiente','Comburente','Frente a un corrosivo se usan guantes y antiparras.'),
+Q('seg','Pictogramas','La calavera con tibias cruzadas indica…','Toxicidad aguda: puede causar daño grave o la muerte','Inflamable','Irritante leve','Explosivo','Se asocia a DL50 bajas (categorías 1 a 3 del SGA).'),
+Q('seg','Pictogramas','El signo de exclamación en un envase advierte…','Irritante o nocivo: peligro leve a moderado','Extremadamente tóxico','Explosivo','Inflamable','Se evita el contacto y, si salpica, se lava con agua abundante.'),
+Q('seg','Pictogramas','El pictograma con un pez y un árbol significa…','Peligroso para el medio ambiente, sobre todo el acuático','Corrosivo','Gas a presión','Comburente','Por eso los productos no se botan al desagüe ni a ríos o esteros.'),
+Q('seg','Fuentes seguras','¿Qué es una HDS?','Hoja de datos de seguridad: ficha del fabricante con peligros, primeros auxilios y manejo seguro','Hoja de dosis simple','Hospital de seguridad','Un historial de salud','Es la fuente más confiable para conocer composición, DL50 y medidas de seguridad de un producto.'),
+Q('seg','Uso seguro','¿Cuál es la forma más segura de guardar un limpiador de pisos?','En su envase original, bien cerrado y lejos de niños y mascotas','Pasado a una botella de bebida sin etiqueta','Destapado en el patio para que se ventile','Mezclado con otros productos de limpieza','El envase original conserva la etiqueta con pictogramas e instrucciones.'),
+Q('seg','Uso seguro','Para manipular un limpiador corrosivo concentrado lo más adecuado es…','Usar guantes y antiparras, ventilar y seguir las instrucciones del fabricante','Usarlo sin protección porque se diluye rápido','Mezclarlo con otro producto para que actúe más fuerte','Usarlo en un lugar cerrado para que no huela','Elementos de protección personal, ventilación e instrucciones del fabricante.'),
+Q('seg','Uso seguro','¿Cómo se eliminan los medicamentos vencidos?','Llevándolos a un punto autorizado de recepción o según la indicación sanitaria','Echándolos al desagüe','Quemándolos en el patio','Botándolos a la basura común sin envase','Evita contaminar el agua y prevenir intoxicaciones.'),
+Q('seg','Fuentes seguras','Para conocer la DL50 y las medidas de seguridad de un producto, la fuente más confiable es…','La HDS del fabricante o instituciones oficiales como ISP, Minsal o ACHS','Un video viral de redes sociales','Los comentarios de compradores en una tienda en línea','Un foro anónimo','Las fuentes oficiales entregan datos verificables y revisados.'),
+Q('seg','Fuentes seguras','Una IA te entrega una DL50 distinta a la de la HDS del fabricante. ¿Qué haces?','Uso el dato de la HDS y la cito, porque la IA puede cometer errores','Promedio ambos valores','Uso el de la IA porque responde más rápido','No pongo ningún valor','La IA puede inventar o alterar datos. Se contrasta siempre con la fuente técnica oficial.'),
+Q('seg','Riesgo de desastres','Una quebrada por donde puede bajar agua y barro es un ejemplo de…','Amenaza','Vulnerabilidad','Prevención','Respuesta','La amenaza es el fenómeno que puede causar daño.'),
+Q('seg','Riesgo de desastres','Casas construidas dentro del cauce de una quebrada son un ejemplo de…','Exposición','Amenaza','Respuesta','Prevención','La exposición es tener personas, casas o servicios en el lugar donde puede llegar la amenaza.'),
+Q('seg','Riesgo de desastres','Viviendas de adobe sin refuerzo en una zona sísmica son un ejemplo de…','Vulnerabilidad','Amenaza','Respuesta','Mitigación natural','La vulnerabilidad es qué tan fácil es que algo o alguien sufra daño.'),
+Q('seg','Riesgo de desastres','El riesgo de desastre aumenta cuando hay…','Amenaza, personas expuestas y vulnerabilidad','Solo amenaza, sin personas','Mucha prevención','Ninguna persona viviendo en la zona','Riesgo = amenaza + exposición + vulnerabilidad. La prevención lo reduce.'),
+Q('seg','Prevención','Fijar muebles altos a la pared y dejar lista una mochila de emergencia es…','Prevención (se hace antes)','Respuesta (se hace durante)','Amenaza','Exposición','Prevenir es lo que se hace ANTES. Responder es lo que se hace DURANTE y DESPUÉS.'),
+Q('seg','Sismos','Durante un sismo fuerte, ¿qué se hace primero?','Agacharse, cubrirse y afirmarse; evacuar con calma cuando termine el movimiento','Correr al ascensor','Salir corriendo por las escaleras','Pararse junto a la ventana para ver qué pasa','No se corre ni se usa ascensor. Se aleja de ventanas y objetos que puedan caer.'),
+Q('seg','Emergencias','¿Cuál es el número de teléfono de Bomberos en Chile?','132','131','133','130','131 ambulancia, 132 Bomberos, 133 Carabineros y 130 incendios forestales (CONAF).'),
+Q('seg','Emergencias','¿A qué número se llama por una ambulancia en Chile?','131','132','133','130','131 ambulancia, 132 Bomberos, 133 Carabineros y 130 incendios forestales (CONAF).'),
+Q('seg','Incendios','Una fogata mal apagada en un cerro, en verano y con viento, es un ejemplo de…','Una acción humana que aumenta el riesgo','Una amenaza totalmente natural','Una medida de prevención','Una respuesta de emergencia','La mayoría de los incendios forestales en Chile tiene origen humano.'),
+Q('seg','Aluviones','¿Cuál es una buena medida de prevención ante aluviones?','Conocer el mapa de riesgo, tener alarma y ruta de evacuación y no construir en cauces','Acampar dentro de la quebrada','Ignorar las alertas','Taponar la quebrada con basura','Prevenir es reducir la exposición y la vulnerabilidad antes de que llegue el evento.'),
+Q('seg','Terremoto 2010','¿Qué magnitud tuvo el terremoto del 27 de febrero de 2010 en Chile?','Mw 8,8','Mw 6,2','Mw 9,5','Mw 7,0','Ocurrió a las 03:34, frente a la región del Maule. El de Valdivia, en 1960, fue Mw 9,5.'),
+Q('seg','Terremoto 2010','Tras el terremoto de 2010, ¿qué institución de la Armada emitió una alerta de tsunami a las 03:51?','El SHOA','Bomberos','CONAF','Carabineros','Después la alerta fue cancelada, y la propia Armada reconoció que fue una decisión apresurada.'),
+Q('seg','Terremoto 2010','La ONEMI fue reemplazada por…','El SENAPRED (Ley 21.364)','El SHOA','CONAF','El SERNAC','El SENAPRED coordina la prevención y atención de emergencias, con mapas de amenazas y riesgos.'),
+Q('seg','Terremoto 2010','En 2010 el aviso de tsunami casi no llegó a destinatarios porque…','Hubo cortes de comunicación y fallas en la cadena de aviso','Nadie lo emitió','Todos tenían internet 5G','No hubo tsunami','El SHOA envió el aviso a unos 70 destinatarios y solo 2 confirmaron recibirlo.'),
+
+/* ---------- MITO O REALIDAD ---------- */
+M('Efecto invernadero','El efecto invernadero es malo en sí mismo y habría que eliminarlo por completo.',true,'MITO. Sin el efecto invernadero natural la Tierra sería congelada. El problema es su intensificación.'),
+M('Calentamiento global','Un invierno muy frío demuestra que el calentamiento global no existe.',true,'MITO. El tiempo de un lugar y un día no es el clima global. Una ola de frío puntual no cambia la tendencia de décadas.'),
+M('Gases','El metano es un gas de efecto invernadero.',false,'REALIDAD. Retiene mucho más calor que el CO₂ por molécula, aunque dura menos en la atmósfera.'),
+M('Gases','El vapor de agua es un gas de efecto invernadero.',false,'REALIDAD. Es el más abundante, y su cantidad aumenta cuando el aire se calienta.'),
+M('Economía circular','Reciclar y reutilizar son lo mismo.',true,'MITO. Reutilizar es volver a usar el objeto tal cual. Reciclar es transformar el material en otro producto.'),
+M('Cambio climático','El cambio climático solo afecta a países lejanos.',true,'MITO. Chile vive megasequía, incendios forestales más intensos y retroceso de glaciares.'),
+M('Productos químicos','Si un producto es «natural», no puede ser tóxico.',true,'MITO. Hay plantas, hongos y minerales naturales muy tóxicos. Natural no significa seguro.'),
+M('pH','Si el pH de una sustancia es 7, entonces no tiene ningún peligro.',true,'MITO. El pH no mide inflamabilidad ni toxicidad. Un pH neutro puede ser peligroso por otras razones.'),
+M('DL50','Mientras menor es la DL50, más tóxica es la sustancia.',false,'REALIDAD. Si basta una dosis pequeña para ser letal, la sustancia es más tóxica.'),
+M('Medicamentos','Los medicamentos vencidos se pueden botar por el WC.',true,'MITO. Contaminan el agua. Se llevan a un punto autorizado de recepción.'),
+M('Prevención','Como un sismo no se puede evitar, tampoco se puede reducir su riesgo.',true,'MITO. No evitas la amenaza, pero reduces el riesgo con prevención: construcciones seguras, planes de evacuación y preparación.'),
+M('Sismos','Durante un temblor lo mejor es correr hacia la salida lo más rápido posible.',true,'MITO. Primero agáchate, cúbrete y afírmate. Evacúa con calma cuando termine el movimiento.'),
+M('Mezclas peligrosas','Mezclar dos productos de limpieza hace que limpien mejor, sin riesgos.',true,'MITO. Algunas mezclas, como cloro y amoníaco, liberan gases tóxicos.'),
+M('Fuentes','Una hoja de datos de seguridad (HDS) es una fuente más confiable que un comentario en una red social.',false,'REALIDAD. La HDS la elabora el fabricante con datos técnicos verificables.')
+],
+desafios:[
+'Explica el efecto invernadero en 20 segundos, como si hablaras con un niño de 8 años. Prohibido decir «CO₂».',
+'Den 3 ejemplos de economía circular que existan en Rengo o en el liceo.',
+'Sin decir «cambio climático», expliquen la diferencia entre clima y tiempo atmosférico en 20 segundos.',
+'Cada integrante nombra un pictograma de seguridad y lo que advierte. Necesitan 4 distintos.',
+'Teatro de 30 segundos: un compañero va a mezclar cloro con limpiador de baños y el equipo lo convence de que NO lo haga.',
+'Representen con gestos las 3 primeras acciones durante un sismo fuerte en la sala.',
+'Expliquen qué es la DL50 con un ejemplo de la vida diaria, sin leer nada, en 20 segundos.',
+'Propongan una medida concreta para reducir la huella de carbono del liceo: qué, quién y cómo.',
+'Pitch de 20 segundos: convenzan al curso de que el calentamiento global es un problema de todos, incluyendo un dato.',
+'Con el ejemplo de una quebrada, expliquen amenaza, exposición, vulnerabilidad y riesgo.',
+'Dibujen en un papel, en 30 segundos, el ciclo de la economía circular y expliquénlo al curso.',
+'Inventen un lema de campaña de 8 palabras o menos para reducir residuos y preséntenlo con ritmo.',
+'Expliquen por qué un producto «natural» puede ser peligroso. Necesitan un ejemplo.',
+'Digan los 4 teléfonos de emergencia de Chile y para qué sirve cada uno.'
+]
+};
+
+/* Eventos: fx = lista de efectos. to: self | others | all | last | leader
+   pts = puntos, mv = casilleros. neg = castigo para el equipo que cae (lo anula el Escudo). */
+const EVENTOS=[
+{t:'🔥 Fogata mal apagada',x:'Un cerro de Rengo se incendia por una fogata mal apagada. Tu equipo retrocede 2 casilleros.',neg:true,fx:[{to:'self',mv:-2}]},
+{t:'🌱 Plantación masiva',x:'Tu equipo organiza una plantación de árboles. ¡Ganan 3 puntos!',fx:[{to:'self',pts:3}]},
+{t:'♻️ Economía circular al rescate',x:'El liceo reutiliza envases en vez de desecharlos. Tu equipo gana 2 puntos y todos los demás ganan 1.',fx:[{to:'self',pts:2},{to:'others',pts:1}]},
+{t:'🌧️ Llegan las lluvias',x:'Por fin llueve después de la sequía. Avanzan 3 casilleros.',fx:[{to:'self',mv:3}]},
+{t:'⚡ Apagón como el 27F',x:'Se corta la luz en toda la ciudad. Tu equipo tenía linterna, pero todos los demás pierden 1 punto.',fx:[{to:'others',pts:-1}]},
+{t:'🌡️ Ola de calor récord',x:'Tu equipo se hidrata mal con 38 °C. Pierden 2 puntos.',neg:true,fx:[{to:'self',pts:-2}]},
+{t:'🚲 Llegan en bicicleta',x:'Bajaron su huella de carbono viniendo en bicicleta. ¡Ganan 2 puntos!',fx:[{to:'self',pts:2}]},
+{t:'📢 Campaña viral',x:'Una campaña de reciclaje se hace viral y ayuda al equipo que va último: recibe 3 puntos.',fx:[{to:'last',pts:3}]},
+{t:'🧯 Simulacro perfecto',x:'Evacuaron en orden y sin correr. ¡Ganan 3 puntos!',fx:[{to:'self',pts:3}]},
+{t:'🤝 Cumbre del clima',x:'Negociaron con el líder: intercambian lugar en el tablero con el equipo que va primero en puntos.',fx:[{to:'self',swap:'leader'}]},
+{t:'🏷️ Sin leer la etiqueta',x:'Compraron un producto sin revisar pictogramas ni ingredientes. Pierden 2 puntos.',neg:true,fx:[{to:'self',pts:-2}]},
+{t:'🧪 Mezcla peligrosa',x:'Mezclaron cloro con amoníaco. ¡Nunca lo hagan! Retroceden 3 casilleros y pierden 1 punto.',neg:true,fx:[{to:'self',mv:-3},{to:'self',pts:-1}]},
+{t:'🎁 Bono del planeta',x:'El planeta les agradece. ¡Ganan 4 puntos!',fx:[{to:'self',pts:4}]},
+{t:'🧊 Deshielo acelerado',x:'Un glaciar se derrite más rápido. Todos los equipos retroceden 1 casillero, menos el tuyo.',fx:[{to:'others',mv:-1}]},
+{t:'🚑 Llamada correcta al 131',x:'Supieron a qué número llamar en una emergencia. ¡Ganan 2 puntos y avanzan 1 casillero!',fx:[{to:'self',pts:2},{to:'self',mv:1}]}
+];
+
+const COMODINES={
+ '5050':{n:'50/50',i:'✂️',d:'Elimina 2 alternativas incorrectas de la pregunta.'},
+ 'x2':{n:'Doble puntaje',i:'✖️2',d:'Duplica los puntos de la pregunta si aciertan.'},
+ 'tiempo':{n:'Tiempo extra',i:'⏱️',d:'Suma 15 segundos al reloj.'},
+ 'escudo':{n:'Escudo',i:'🛡️',d:'Anula el próximo evento negativo (se usa solo).'}
+};
+
+const TABLERO=['start','clima','seg','evento','clima','seg','desafio','comodin','clima','seg','evento','clima','seg','desafio','clima','seg','evento','comodin','clima','seg','desafio','clima','seg','evento'];
+const TIPOS={
+ start:{n:'Salida',i:'🏁',c:'#e2e8f0'},
+ clima:{n:'Clima',i:'🌍',c:'#22c55e'},
+ seg:{n:'Seguridad',i:'🦺',c:'#f97316'},
+ evento:{n:'Evento',i:'🎴',c:'#a855f7'},
+ desafio:{n:'Desafío',i:'🎯',c:'#ef4444'},
+ comodin:{n:'Comodín',i:'⭐',c:'#facc15'}
+};
+const EQUIPOS=[
+ {n:'Eco-Héroes',e:'🌱',c:'#22c55e'},
+ {n:'Los Reactivos',e:'🧪',c:'#f97316'},
+ {n:'Sismo Squad',e:'🌋',c:'#ef4444'},
+ {n:'Huella Cero',e:'👣',c:'#06b6d4'},
+ {n:'Pictogramas',e:'⚠️',c:'#3b82f6'},
+ {n:'Antártica 3°',e:'🧊',c:'#a855f7'}
+];
+
+/* ===== La Ruta del Planeta · motor del juego ===== */
+const NS='litomap-ruta-planeta-v1';
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081'];
+const QS=new URLSearchParams(location.search);
+const LOCAL=QS.has('local');
+const N_TILES=24;
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const LETRAS=['A','B','C','D'];
+const CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const newCode=()=>Array.from({length:4},()=>CODE_CHARS[rnd(CODE_CHARS.length)]).join('');
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- transporte (MQTT público o BroadcastChannel local) ---------- */
+function makeTransport(room,role,cb){
+  /* cb: onUp(obj) [host], onState(obj) [alumnos], onStatus(txt) */
+  const T={mode:LOCAL?'local':'mqtt',idx:0,pubUp(){},pubState(){},close(){}};
+  if(LOCAL){
+    return new Promise(res=>{
+      const bc=new BroadcastChannel(NS+room);
+      bc.onmessage=e=>{const m=e.data;if(m.k==='up'&&role==='host')cb.onUp&&cb.onUp(m.d);if(m.k==='st'&&role!=='host')cb.onState&&cb.onState(m.d)};
+      T.pubUp=d=>bc.postMessage({k:'up',d});
+      T.pubState=d=>{store.set(NS+'-st-'+room,d);bc.postMessage({k:'st',d})};
+      T.close=()=>bc.close();
+      if(role!=='host'){const s=store.get(NS+'-st-'+room,null);if(s)setTimeout(()=>cb.onState&&cb.onState(s),50);else return res(null)}
+      res(T);
+    });
+  }
+  const tUp=`${NS}/${room}/up`,tSt=`${NS}/${room}/st`;
+  const connectOne=(idx,waitState)=>new Promise(resolve=>{
+    if(typeof mqtt==='undefined'){resolve(null);return}
+    let got=false,done=false;
+    const c=mqtt.connect(BROKERS[idx],{clientId:'lr_'+Math.random().toString(16).slice(2,10),clean:true,connectTimeout:6000,reconnectPeriod:role==='host'?2000:2500,keepalive:30});
+    const finish=ok=>{if(done)return;done=true;clearTimeout(tm);if(ok)resolve({c,idx});else{try{c.end(true)}catch(e){}resolve(null)}};
+    const tm=setTimeout(()=>finish(role==='host'?false:got),waitState?6500:7000);
+    c.on('connect',()=>{
+      cb.onStatus&&cb.onStatus('conectado');
+      c.subscribe(role==='host'?tUp:tSt,{qos:0});
+      if(role==='host'){if(!done)finish(true);if(T.onReconnect)T.onReconnect()}
+    });
+    c.on('message',(topic,payload)=>{
+      let d;try{d=JSON.parse(payload.toString())}catch(e){return}
+      if(role==='host'&&topic===tUp)cb.onUp&&cb.onUp(d);
+      if(role!=='host'&&topic===tSt){got=true;cb.onState&&cb.onState(d);if(!done)finish(true)}
+    });
+    c.on('error',()=>{});
+    c.on('offline',()=>cb.onStatus&&cb.onStatus('sin conexión'));
+  });
+  return (async()=>{
+    const start=Number(QS.get('b')||0)||0;
+    const order=[start,...BROKERS.map((_,i)=>i).filter(i=>i!==start)];
+    for(const i of order){
+      cb.onStatus&&cb.onStatus('conectando…');
+      const r=await connectOne(i,role!=='host');
+      if(r){
+        T.idx=i;T.client=r.c;
+        T.pubUp=d=>{try{r.c.publish(tUp,JSON.stringify(d),{qos:0})}catch(e){}};
+        T.pubState=d=>{try{r.c.publish(tSt,JSON.stringify(d),{qos:0,retain:true})}catch(e){}};
+        T.clearState=()=>{try{r.c.publish(tSt,'',{qos:0,retain:true})}catch(e){}};
+        T.close=()=>{try{r.c.end(true)}catch(e){}};
+        return T;
+      }
+    }
+    return null;
+  })();
+}
+
+/* ---------- banco editable ---------- */
+const BANCO_KEY=NS+'-banco';
+let BANCO=null;
+function cargarBanco(){
+  const g=store.get(BANCO_KEY,null);
+  BANCO=g&&g.preguntas&&g.desafios?g:JSON.parse(JSON.stringify(BANCO_BASE));
+  BANCO.preguntas.forEach((q,i)=>{if(!q.id)q.id='q'+i+'_'+rnd(1e6)});
+}
+function guardarBanco(){store.set(BANCO_KEY,BANCO)}
+
+/* =====================================================================
+   MODO PROFESOR (host autoritativo)
+   ===================================================================== */
+let G=null,TR=null,HOST_SAVE=NS+'-host';
+const pending={t:null};
+
+function nuevoJuego(){
+  return {room:newCode(),ph:'lobby',cfg:{nt:5,rounds:4,secs:25},
+    teams:EQUIPOS.map(t=>({...t,pos:0,pts:0,laps:0,w:[]})),
+    pl:{},order:[],ti:0,round:1,tn:0,card:null,ans:{},ev:null,rv:null,die:0,from:0,
+    log:[],used:[],deadline:0,tile:'start',bots:false,started:0};
+}
+function activeTeam(){return G.order[G.ti]}
+function T_(i){return G.teams[i]}
+function log(m){G.log.unshift(m);G.log=G.log.slice(0,10)}
+function nPlayers(t){return Object.values(G.pl).filter(p=>p.t===t).length}
+function hostSave(){const o={...G,ts:Date.now(),timer:null};store.set(HOST_SAVE,o)}
+
+function pubState(){
+  const c=G.card,rv=G.rv;
+  const live=G.ph==='question';
+  const cnt=c&&c.o?c.o.map((_,i)=>Object.values(G.ans).filter(a=>a===i).length):[];
+  return {v:1,room:G.room,ph:G.ph,cfg:G.cfg,rd:G.round,at:G.order.length?activeTeam():-1,tn:G.tn,
+    teams:G.teams.slice(0,G.cfg.nt).map(t=>({n:t.n,e:t.e,c:t.c,pos:t.pos,pts:t.pts,laps:t.laps,w:t.w})),
+    pl:Object.fromEntries(Object.entries(G.pl).map(([id,p])=>[id,[p.n,p.t,p.s]])),
+    card:c?{k:c.k,cat:c.cat,tema:c.tema,q:c.q,o:c.o,n:c.n,pts:c.pts,hid:c.hid,x2:c.x2,txt:c.txt,mito:c.mito}:null,
+    cnt:live?cnt:[],ans:Object.keys(G.ans),ak:G.ph==='reveal'?G.ans:null,
+    rem:live?Math.max(0,G.deadline-Date.now()):0,
+    rv:rv,ev:G.ev,die:G.die,from:G.from,tile:G.tile,log:G.log.slice(0,6),ts:Date.now()};
+}
+function publish(now){
+  if(!TR)return;
+  const go=()=>{pending.t=null;TR.pubState(pubState());hostSave();renderHost()};
+  if(now){clearTimeout(pending.t);go();return}
+  if(pending.t)return;
+  pending.t=setTimeout(go,180);
+}
+
+function onUp(m){
+  if(!G||!m||!m.t)return;
+  const p=G.pl[m.id];
+  if(m.t==='join'){
+    const nm=String(m.n||'').trim().slice(0,18)||'Anónimo';
+    let t=Number(m.team);if(!(t>=0&&t<G.cfg.nt))t=0;
+    if(!p){G.pl[m.id]={n:nm,t,s:0};log(`${esc(nm)} se unió a ${T_(t).n}`)}
+    else{p.n=nm;p.t=t}
+    publish();return;
+  }
+  if(!p)return;
+  if(m.t==='ans'&&G.ph==='question'&&G.card&&m.qn===G.card.n&&G.ans[m.id]===undefined){
+    const i=Number(m.i);if(!(i>=0&&i<G.card.o.length))return;
+    if(G.card.hid.includes(i)&&p.t===activeTeam())return;
+    G.ans[m.id]=i;
+    const humans=Object.entries(G.pl).filter(([id,q])=>!q.bot);
+    const allIn=Object.keys(G.pl).every(id=>G.ans[id]!==undefined);
+    if(allIn&&Object.keys(G.pl).length>0)setTimeout(()=>{if(G&&G.ph==='question'&&G.card.n===m.qn)revelar()},900);
+    publish();return;
+  }
+  if(m.t==='roll'&&G.ph==='turn'&&p.t===activeTeam()&&m.tn===G.tn){tirarDado();return}
+  if(m.t==='wild'&&G.ph==='question'&&p.t===activeTeam()&&m.tn===G.card.n){usarComodin(m.w);return}
+}
+
+/* --- flujo de la partida --- */
+function iniciarPartida(){
+  G.order=[];for(let i=0;i<G.cfg.nt;i++)if(nPlayers(i)>0)G.order.push(i);
+  if(!G.order.length){toast('Aún no hay estudiantes unidos. Agrega estudiantes de prueba o espera a tu curso.');return}
+  G.teams.forEach(t=>{t.pos=0;t.pts=0;t.laps=0;t.w=[]});
+  Object.values(G.pl).forEach(p=>p.s=0);
+  G.used=[];G.ti=0;G.round=1;G.tn=0;G.log=[];G.started=Date.now();
+  log('¡Comienza La Ruta del Planeta!');
+  comenzarTurno();
+}
+function comenzarTurno(){
+  clearInterval(G.timer);G.card=null;G.ans={};G.rv=null;G.ev=null;G.tn++;G.ph='turn';G.die=0;G.tile=TABLERO[T_(activeTeam()).pos];
+  const t=T_(activeTeam());
+  const onlyBots=Object.values(G.pl).filter(p=>p.t===activeTeam()&&!p.bot).length===0;
+  publish(true);
+  if(onlyBots){const n=G.tn;setTimeout(()=>{if(G&&G.ph==='turn'&&G.tn===n)tirarDado()},1600)}
+}
+function moverEquipo(ti,n){
+  const t=T_(ti);let lap=false;
+  if(n>=0){const np=t.pos+n;if(np>=N_TILES){lap=true;t.laps++;t.pts+=5}t.pos=np%N_TILES}
+  else t.pos=Math.max(0,t.pos+n);
+  return lap;
+}
+function tirarDado(){
+  if(G.ph!=='turn')return;
+  const ti=activeTeam(),t=T_(ti);
+  const d=1+rnd(6);G.die=d;G.from=t.pos;
+  const lap=moverEquipo(ti,d);
+  log(`${t.e} ${t.n} sacó ${d}${lap?' y completó una vuelta (+5 pts)':''}`);
+  G.tile=TABLERO[t.pos];
+  resolverCasilla(ti,G.tile);
+}
+function resolverCasilla(ti,tipo){
+  if(tipo==='clima'||tipo==='seg')return preguntar(tipo);
+  if(tipo==='desafio'){
+    const oral=Math.random()<0.6||!BANCO.preguntas.some(q=>q.cat==='mito');
+    if(oral&&BANCO.desafios.length){
+      const i=rnd(BANCO.desafios.length);
+      G.card={k:'o',cat:'desafio',tema:'Desafío',txt:BANCO.desafios[i],n:G.tn,pts:4};G.ph='oral';
+      log('Carta de desafío: les toca representar algo');
+      return publish(true);
+    }
+    return preguntar('mito');
+  }
+  if(tipo==='evento')return evento(ti);
+  if(tipo==='comodin')return comodin(ti);
+  /* salida */
+  T_(ti).pts+=2;G.ph='event';G.ev={t:'🏁 ¡Salida!',x:'Pasan por la casilla de salida y ganan 2 puntos de bienvenida.',lines:[]};
+  log(`${T_(ti).e} ${T_(ti).n} cayó en la Salida (+2)`);
+  publish(true);
+}
+function preguntar(cat){
+  const pool=BANCO.preguntas.filter(q=>q.cat===cat);
+  if(!pool.length){toast('No hay preguntas en esa categoría. Revisa el banco.');return}
+  let libres=pool.filter(q=>!G.used.includes(q.id));
+  if(!libres.length){G.used=G.used.filter(id=>!pool.some(q=>q.id===id));libres=pool}
+  const q=libres[rnd(libres.length)];G.used.push(q.id);
+  let o,c;
+  if(q.cat==='mito'){o=['Mito','Realidad'];c=q.mito?0:1}
+  else{o=shuffle([q.ok,...q.bad]);c=o.indexOf(q.ok)}
+  G.card={k:'q',cat:q.cat,tema:q.tema,q:q.q,o,c,e:q.e,n:G.tn,pts:q.cat==='mito'?4:3,hid:[],x2:false};
+  G.ans={};G.ph='question';G.deadline=Date.now()+G.cfg.secs*1000;
+  log(`Pregunta de ${q.cat==='clima'?'Clima':q.cat==='seg'?'Seguridad':'Mito o realidad'}`);
+  clearInterval(G.timer);
+  let tick=0;
+  G.timer=setInterval(()=>{
+    if(!G||G.ph!=='question'){clearInterval(G&&G.timer);return}
+    tick++;
+    if(Date.now()>=G.deadline){revelar();return}
+    if(tick%10===0)publish(true);else renderHostTimer();
+  },500);
+  programarBots();
+  publish(true);
+}
+function programarBots(){
+  const n=G.card.n;
+  Object.entries(G.pl).filter(([id,p])=>p.bot).forEach(([id,p])=>{
+    const ms=1500+rnd(Math.max(2000,G.cfg.secs*1000-6000));
+    setTimeout(()=>{
+      if(!G||G.ph!=='question'||G.card.n!==n||G.ans[id]!==undefined)return;
+      let i=Math.random()<0.55?G.card.c:rnd(G.card.o.length);
+      if(G.card.hid.includes(i)&&p.t===activeTeam())i=G.card.c;
+      onUp({t:'ans',id,qn:n,i});
+    },ms);
+  });
+}
+function usarComodin(w){
+  const ti=activeTeam(),t=T_(ti);
+  if(!['5050','x2','tiempo'].includes(w))return;
+  const k=t.w.indexOf(w);if(k<0)return;
+  if(w==='5050'){if(G.card.hid.length)return;
+    const malas=G.card.o.map((_,i)=>i).filter(i=>i!==G.card.c);
+    G.card.hid=shuffle(malas).slice(0,2);}
+  if(w==='x2'){if(G.card.x2)return;G.card.x2=true}
+  if(w==='tiempo'){G.deadline+=15000}
+  t.w.splice(k,1);
+  log(`${t.e} ${t.n} usó el comodín ${COMODINES[w].n}`);
+  publish(true);
+}
+function equipoAcierta(ti){
+  const ids=Object.keys(G.pl).filter(id=>G.pl[id].t===ti&&G.ans[id]!==undefined);
+  if(!ids.length)return {ok:false,n:0,good:0};
+  const cnt={};ids.forEach(id=>cnt[G.ans[id]]=(cnt[G.ans[id]]||0)+1);
+  const mx=Math.max(...Object.values(cnt));
+  const ok=cnt[G.card.c]===mx;
+  return {ok,n:ids.length,good:ids.filter(id=>G.ans[id]===G.card.c).length};
+}
+function revelar(){
+  if(G.ph!=='question')return;
+  clearInterval(G.timer);
+  const c=G.card,at=activeTeam(),tr=[];
+  Object.keys(G.ans).forEach(id=>{if(G.ans[id]===c.c&&G.pl[id])G.pl[id].s++});
+  G.order.forEach(ti=>{
+    const r=equipoAcierta(ti);let gain=0;
+    if(r.ok){gain=ti===at?c.pts*(c.x2?2:1):1;T_(ti).pts+=gain}
+    tr.push({t:ti,ok:r.ok,n:r.n,good:r.good,gain,act:ti===at});
+  });
+  const a=tr.find(x=>x.act);
+  log(a&&a.ok?`${T_(at).e} ${T_(at).n} acertó (+${a.gain})`:`${T_(at).e} ${T_(at).n} no acertó`);
+  G.rv={c:c.c,e:c.e,tr};G.ph='reveal';publish(true);
+}
+function juzgarOral(pts){
+  if(G.ph!=='oral')return;
+  const ti=activeTeam();T_(ti).pts+=pts;
+  log(`${T_(ti).e} ${T_(ti).n} ${pts>=4?'cumplió el desafío':pts>0?'casi cumple el desafío':'no cumplió el desafío'} (${pts>0?'+':''}${pts})`);
+  G.rv={oral:true,pts,tr:[]};G.ph='reveal';publish(true);
+}
+function lastTeam(){let m=Infinity,r=[];G.order.forEach(t=>{const p=T_(t).pts;if(p<m){m=p;r=[t]}else if(p===m)r.push(t)});return r[rnd(r.length)]}
+function leaderTeam(){let m=-Infinity,r=[];G.order.forEach(t=>{const p=T_(t).pts;if(p>m){m=p;r=[t]}else if(p===m)r.push(t)});return r[rnd(r.length)]}
+function evento(ti){
+  const ev=EVENTOS[rnd(EVENTOS.length)],t=T_(ti),lines=[];
+  const esc_=ev.neg&&t.w.includes('escudo');
+  if(esc_){t.w.splice(t.w.indexOf('escudo'),1);lines.push('🛡️ El Escudo de tu equipo anuló este evento.');log(`${t.e} ${t.n} usó el Escudo`)}
+  else ev.fx.forEach(f=>{
+    const ts=f.to==='self'?[ti]:f.to==='others'?G.order.filter(x=>x!==ti):f.to==='all'?G.order.slice():f.to==='last'?[lastTeam()]:[leaderTeam()];
+    ts.forEach(x=>{
+      const tm=T_(x);
+      if(f.pts){tm.pts=Math.max(0,tm.pts+f.pts);lines.push(`${tm.e} ${tm.n}: ${f.pts>0?'+':''}${f.pts} punto${Math.abs(f.pts)>1?'s':''}`)}
+      if(f.mv){moverEquipo(x,f.mv);lines.push(`${tm.e} ${tm.n}: ${f.mv>0?'avanza':'retrocede'} ${Math.abs(f.mv)} casillero${Math.abs(f.mv)>1?'s':''}`)}
+      if(f.swap){const l=leaderTeam();if(l!==x){const a=tm.pos;tm.pos=T_(l).pos;T_(l).pos=a;lines.push(`${tm.e} ${tm.n} y ${T_(l).e} ${T_(l).n} cambian de lugar`)}else lines.push('Tu equipo ya es el líder: no cambia nada.')}
+    });
+  });
+  G.ev={t:ev.t,x:ev.x,lines};G.ph='event';
+  log(`Evento: ${ev.t.replace(/^\S+\s/,'')}`);
+  publish(true);
+}
+function comodin(ti){
+  const t=T_(ti),ks=Object.keys(COMODINES);
+  const w=ks[rnd(ks.length)];
+  if(t.w.length>=3){t.pts+=2;G.ev={t:'⭐ Comodín',x:`Su mochila de comodines está llena (máximo 3). Reciben 2 puntos en su lugar.`,lines:[]};log(`${t.e} ${t.n} recibe 2 puntos por comodín`)}
+  else{t.w.push(w);const cd=COMODINES[w];G.ev={t:`⭐ Comodín: ${cd.n}`,x:cd.d+' Quedó guardado para su equipo.',lines:[],w};log(`${t.e} ${t.n} ganó el comodín ${cd.n}`)}
+  G.ph='event';publish(true);
+}
+function siguiente(){
+  if(!(G.ph==='reveal'||G.ph==='event'))return;
+  G.ti++;
+  if(G.ti>=G.order.length){G.ti=0;G.round++}
+  if(G.round>G.cfg.rounds)return terminar();
+  comenzarTurno();
+}
+function terminar(){
+  clearInterval(G.timer);G.ph='end';G.card=null;G.ev=null;G.rv=null;
+  log('¡Fin de la partida!');publish(true);
+}
+function saltarCarta(){
+  if(G.ph==='question'){clearInterval(G.timer);G.ph='reveal';G.rv={c:G.card.c,e:G.card.e,tr:[],skip:true};publish(true)}
+  else if(G.ph==='oral'){G.rv={oral:true,pts:0,tr:[],skip:true};G.ph='reveal';publish(true)}
+}
+function ajustarPts(ti,d){T_(ti).pts=Math.max(0,T_(ti).pts+d);publish(true)}
+function agregarBots(){
+  const nombres=['Vale','Mati','Cote','Joaquín','Fran','Nico','Cata','Seba','Dani','Ale','Pipe','Javi','Ignacia','Tomás','Sofi','Benja','Anto','Gabo','Maite','Cristóbal','Pau','Rafa','Isi','Lucas'];
+  const base=Object.keys(G.pl).filter(id=>G.pl[id].bot).length;
+  for(let i=0;i<18;i++){
+    const id='bot'+(base+i)+'_'+rnd(1e4);
+    G.pl[id]={n:nombres[(base+i)%nombres.length]+(base+i>=nombres.length?(base+i):''),t:i%G.cfg.nt,s:0,bot:true};
+  }
+  G.bots=true;log('Se agregaron 18 estudiantes de prueba');publish(true);
+}
+function repartirAzar(){
+  const ids=shuffle(Object.keys(G.pl));
+  ids.forEach((id,i)=>G.pl[id].t=i%G.cfg.nt);
+  publish(true);
+}
+
+/* ---------- render del profesor ---------- */
+const catInfo=c=>c==='clima'?{n:'Cambio climático',i:'🌍',c:'#22c55e'}:c==='seg'?{n:'Seguridad y prevención',i:'🦺',c:'#f97316'}:c==='mito'?{n:'¿Mito o realidad?',i:'🧐',c:'#ef4444'}:{n:'Desafío',i:'🎯',c:'#ef4444'};
+
+function tileXY(i){
+  if(i<=6)return [0,i];
+  if(i<=12)return [i-6,6];
+  if(i<=18)return [6,6-(i-12)];
+  return [24-i,0];
+}
+function boardHTML(){
+  let h='<div class="board">';
+  TABLERO.forEach((tp,i)=>{
+    const [r,c]=tileXY(i),t=TIPOS[tp];
+    const here=G.teams.slice(0,G.cfg.nt).map((tm,k)=>({tm,k})).filter(x=>x.tm.pos===i&&G.order.includes(x.k));
+    h+=`<div class="tile ${tp}${G.tile&&G.ph!=='lobby'&&activeTeam()!==undefined&&T_(activeTeam()).pos===i?' on':''}" style="grid-row:${r+1};grid-column:${c+1};--tc:${t.c}"><span class="ti">${t.i}</span><span class="tn">${i===0?'SALIDA':t.n}</span><div class="tokens">${here.map(x=>`<i class="tok${x.k===activeTeam()?' act':''}" style="--c:${x.tm.c}" title="${esc(x.tm.n)}">${x.tm.e}</i>`).join('')}</div></div>`;
+  });
+  h+=`<div class="center">${centerHTML()}</div></div>`;
+  return h;
+}
+function centerHTML(){
+  if(G.ph==='lobby')return `<div class="cbig">🌍</div><div class="ctitle">La Ruta del Planeta</div><div class="csub">Salvemos el planeta, un casillero a la vez</div>`;
+  if(G.ph==='end')return `<div class="cbig">🏆</div><div class="ctitle">¡Fin de la ruta!</div>`;
+  const t=T_(activeTeam());
+  const dice=['','⚀','⚁','⚂','⚃','⚄','⚅'][G.die]||'🎲';
+  return `<div class="cround">Ronda ${G.round} de ${G.cfg.rounds}</div><div class="cteam" style="--c:${t.c}"><span>${t.e}</span><b>${esc(t.n)}</b></div><div class="cdie" key="${G.tn}-${G.die}">${dice}</div><div class="csub">${G.ph==='turn'?'Esperando el dado…':TIPOS[G.tile].i+' '+TIPOS[G.tile].n}</div>`;
+}
+function scoreHTML(){
+  const rows=G.order.map(i=>({i,t:T_(i)})).sort((a,b)=>b.t.pts-a.t.pts);
+  const mx=Math.max(1,...rows.map(r=>r.t.pts));
+  return `<div class="score">${rows.map((r,k)=>`<div class="srow${r.i===activeTeam()&&G.ph!=='end'?' me':''}" style="--c:${r.t.c}">
+    <div class="s1"><span class="sp">${k+1}</span><span class="se">${r.t.e}</span><b class="spts">${r.t.pts}</b></div>
+    <div class="sn">${esc(r.t.n)}</div>
+    <div class="sb"><i style="width:${Math.round(r.t.pts/mx*100)}%"></i></div>
+    <div class="s3"><span class="sw">${r.t.w.map(w=>`<i title="${esc(COMODINES[w].n)}">${COMODINES[w].i}</i>`).join('')}</span><small>${r.t.laps?r.t.laps+' vuelta'+(r.t.laps>1?'s':''):''}</small>
+    <span class="adj"><button data-adj="${r.i}:-1" title="Quitar 1 punto">−</button><button data-adj="${r.i}:1" title="Dar 1 punto">+</button></span></div></div>`).join('')}</div>`;
+}
+function timerBar(rem,dur){const p=Math.max(0,Math.min(100,rem/dur*100));return `<div class="timer"><i id="tbar" style="width:${p}%"></i><b id="tnum">${Math.ceil(rem/1000)}</b></div>`}
+function renderHostTimer(){
+  if(G.ph!=='question')return;
+  const rem=Math.max(0,G.deadline-Date.now());
+  const b=$('#tbar'),n=$('#tnum');
+  if(b){const dur=Math.max(G.cfg.secs*1000,rem);b.style.width=(rem/dur*100)+'%';b.classList.toggle('low',rem<6000)}
+  if(n)n.textContent=Math.ceil(rem/1000);
+}
+function cardHTML(){
+  const c=G.card;
+  if(G.ph==='turn'){
+    const t=T_(activeTeam());
+    return `<div class="card turn"><div class="bigemoji">${t.e}</div><h2>Turno de <span style="color:${t.c}">${esc(t.n)}</span></h2><p class="lead">Cualquier integrante del equipo puede lanzar el dado desde su celular.<br>También puedes lanzarlo tú con el botón de abajo.</p><div class="who">${Object.entries(G.pl).filter(([id,p])=>p.t===activeTeam()).map(([id,p])=>`<span class="chip">${esc(p.n)}</span>`).join('')}</div></div>`;
+  }
+  if(G.ph==='question'||G.ph==='reveal'&&c&&c.k==='q'){
+    const ci=catInfo(c.cat),rv=G.rv,rev=G.ph==='reveal';
+    const cnt=c.o.map((_,i)=>Object.values(G.ans).filter(a=>a===i).length);
+    const tot=Object.keys(G.ans).length,mx=Math.max(1,...cnt);
+    let h=`<div class="card q" style="--cc:${ci.c}"><div class="cat"><span>${ci.i} ${ci.n}</span><em>${esc(c.tema)}</em><b>${c.pts*(c.x2?2:1)} pts${c.x2?' (x2)':''}</b></div>
+      <h2 class="qtext">${esc(c.q)}</h2><div class="opts">`;
+    c.o.forEach((o,i)=>{
+      const cls=rev?(i===c.c?'ok':'no'):(c.hid.includes(i)?'hid':'');
+      h+=`<div class="opt ${cls}"><span class="L">${c.o.length===2?(i===0?'✖':'✔'):LETRAS[i]}</span><span class="ot">${esc(o)}</span><span class="bar"><i style="width:${Math.round(cnt[i]/mx*100)}%"></i></span><b class="n">${cnt[i]}</b></div>`;
+    });
+    h+='</div>';
+    if(!rev){h+=timerBar(Math.max(0,G.deadline-Date.now()),G.cfg.secs*1000);
+      const tp=Object.keys(G.pl).length;
+      h+=`<div class="prog">Respondieron <b>${tot}</b> de <b>${tp}</b></div><div class="who">${Object.entries(G.pl).map(([id,p])=>`<span class="chip${G.ans[id]!==undefined?' done':''}" style="--c:${T_(p.t).c}">${esc(p.n)}</span>`).join('')}</div>`;
+    }else{
+      h+=`<div class="expl"><b>${rv&&rv.skip?'Carta saltada. ':''}Respuesta: ${c.o.length===2?c.o[c.c]:LETRAS[c.c]+') '+esc(c.o[c.c])}</b><p>${esc(c.e)}</p></div>`;
+      h+=`<div class="trs">${(rv.tr||[]).map(x=>`<span class="tr ${x.ok?'ok':'no'}" style="--c:${T_(x.t).c}">${T_(x.t).e} ${esc(T_(x.t).n)} ${x.n?(x.ok?'✔':'✘')+' '+x.good+'/'+x.n:'sin respuestas'}${x.gain?` <b>+${x.gain}</b>`:''}</span>`).join('')}</div>`;
+    }
+    return h+'</div>';
+  }
+  if(G.ph==='oral'||G.ph==='reveal'&&c&&c.k==='o'){
+    const t=T_(activeTeam());
+    let h=`<div class="card o"><div class="cat"><span>🎯 Carta de desafío</span><b>hasta 4 pts</b></div><div class="bigemoji">${t.e}</div><h2 class="qtext">${esc(c.txt)}</h2><p class="lead">Le toca a <b style="color:${t.c}">${esc(t.n)}</b>. El profe decide si lo cumplieron.</p>`;
+    if(G.ph==='reveal')h+=`<div class="expl"><b>${G.rv.skip?'Carta saltada':G.rv.pts>=4?'¡Desafío cumplido! +4':G.rv.pts>0?'Casi: +'+G.rv.pts:'No lo lograron esta vez: 0'}</b></div>`;
+    return h+'</div>';
+  }
+  if(G.ph==='event'&&G.ev){
+    const ev=G.ev;
+    return `<div class="card ev"><div class="cat"><span>${G.tile==='comodin'?'⭐ Comodín':G.tile==='evento'?'🎴 Evento':'🏁 Salida'}</span></div><h2 class="qtext">${esc(ev.t)}</h2><p class="lead">${esc(ev.x)}</p>${ev.lines.length?`<ul class="fx">${ev.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div>`;
+  }
+  if(G.ph==='end')return podioHTML();
+  return '';
+}
+function podioHTML(){
+  const rows=G.order.map(i=>({i,t:T_(i)})).sort((a,b)=>b.t.pts-a.t.pts||b.t.pos-a.t.pos);
+  const mvp=Object.entries(G.pl).sort((a,b)=>b[1].s-a[1].s).slice(0,3).filter(x=>x[1].s>0);
+  return `<div class="card end"><h2>🏆 ¡Gracias por jugar!</h2><div class="podium">${rows.slice(0,3).map((r,k)=>`<div class="pod p${k+1}" style="--c:${r.t.c}"><div class="medal">${['🥇','🥈','🥉'][k]}</div><div class="pe">${r.t.e}</div><b>${esc(r.t.n)}</b><span>${r.t.pts} pts</span></div>`).join('')}</div>
+  ${rows.length>3?`<p class="lead">${rows.slice(3).map(r=>`${r.t.e} ${esc(r.t.n)} (${r.t.pts})`).join(' · ')}</p>`:''}
+  <h3>⭐ Más respuestas correctas</h3><div class="who">${mvp.map(([id,p])=>`<span class="chip done" style="--c:${T_(p.t).c}">${esc(p.n)} · ${p.s}</span>`).join('')||'—'}</div></div>`;
+}
+function joinURL(){
+  const base=location.origin+location.pathname;
+  const p=new URLSearchParams();p.set('sala',G.room);
+  if(LOCAL)p.set('local','1');
+  else if(TR&&TR.idx)p.set('b',TR.idx);
+  return base+'?'+p.toString();
+}
+let qrNode=null,qrFor='';
+function lobbyHTML(){
+  const url=joinURL();
+  const teams=G.teams.slice(0,G.cfg.nt);
+  return `<div class="card lobby"><div class="join">
+    <div class="qrbox"><div id="qr"></div></div>
+    <div class="jinfo"><p class="lead">Entra desde tu celular a</p><div class="url">${esc(url.replace(/^https?:\/\//,'').replace(/\?.*$/,''))}</div><p class="lead">y escribe el código</p><div class="code">${G.room}</div><p class="small">o escanea el QR con la cámara del celular</p></div></div>
+    <div class="teamsgrid">${teams.map((t,i)=>`<div class="tcard" style="--c:${t.c}"><div class="th"><span>${t.e}</span><b>${esc(t.n)}</b><em>${nPlayers(i)}</em></div><div class="who">${Object.entries(G.pl).filter(([id,p])=>p.t===i).map(([id,p])=>`<span class="chip">${esc(p.n)}<button data-kick="${esc(id)}" title="Quitar">×</button></span>`).join('')}</div></div>`).join('')}</div></div>`;
+}
+function ctrlHTML(){
+  const P=(a,t,k)=>`<button class="btn big ${k||'pri'}" data-act="${a}">${t}</button>`;
+  const S=(a,t)=>`<button class="btn" data-act="${a}">${t}</button>`;
+  let h='';
+  if(G.ph==='lobby'){
+    h=`<label class="cfg">Equipos <select data-cfg="nt">${[2,3,4,5,6].map(n=>`<option${G.cfg.nt===n?' selected':''}>${n}</option>`).join('')}</select></label>
+       <label class="cfg">Rondas <select data-cfg="rounds">${[2,3,4,5,6,8].map(n=>`<option${G.cfg.rounds===n?' selected':''}>${n}</option>`).join('')}</select></label>
+       <label class="cfg">Segundos por pregunta <select data-cfg="secs">${[15,20,25,30,40,60].map(n=>`<option${G.cfg.secs===n?' selected':''}>${n}</option>`).join('')}</select></label>
+       ${S('azar','🔀 Repartir al azar')}${S('bots','🤖 Agregar estudiantes de prueba')}${P('start','▶ Comenzar partida')}`;
+  }else if(G.ph==='turn')h=S('saltar_turno','Saltar turno')+P('roll','🎲 Lanzar dado');
+  else if(G.ph==='question')h=S('mas','+15 s')+S('saltar','Saltar carta')+P('reveal','Revelar respuesta');
+  else if(G.ph==='oral')h=S('saltar','Saltar carta')+`<button class="btn big no" data-judge="0">No lo lograron · 0</button><button class="btn big mid" data-judge="2">Casi · +2</button><button class="btn big pri" data-judge="4">¡Cumplido! · +4</button>`;
+  else if(G.ph==='reveal'||G.ph==='event')h=P('next',G.round===G.cfg.rounds&&G.ti===G.order.length-1?'Terminar partida 🏆':'Siguiente turno ▶');
+  else if(G.ph==='end')h=P('nuevo','Nueva partida');
+  return h;
+}
+function renderHost(){
+  if(!G)return;
+  const app=$('#app');
+  const body=G.ph==='lobby'?lobbyHTML():cardHTML();
+  const scoreSection=G.ph==='lobby'?'':scoreHTML();
+  const logh=G.ph==='lobby'?'':`<div class="log">${G.log.slice(0,4).map(l=>`<div>${l}</div>`).join('')}</div>`;
+  app.innerHTML=`<div class="host">
+    <header class="top"><div class="brand"><span class="globe">🌍</span><div><b>La Ruta del Planeta</b><small>Repaso 3° medio · Ciencias para la Ciudadanía</small></div></div>
+      <div class="meta"><span class="roomchip">Sala <b>${G.room}</b></span><span class="net ${TR?'on':''}">${TR?(LOCAL?'modo local':'en línea'):'sin conexión'}</span>
+      <button class="btn sm" data-act="banco">✏️ Banco de preguntas</button><button class="btn sm" data-act="full">⛶</button><button class="btn sm" data-act="fin">Terminar</button></div></header>
+    <main class="main"><section class="left">${G.ph==='lobby'?boardHTML():boardHTML()}</section>
+      <section class="right">${scoreSection}${body}${logh}</section></main>
+    <footer class="ctrl">${ctrlHTML()}</footer></div>`;
+  if(G.ph==='lobby')mountQR();
+  renderHostTimer();
+}
+function mountQR(){
+  const url=joinURL();const box=$('#qr');if(!box)return;
+  if(!qrNode||qrFor!==url){
+    qrNode=document.createElement('div');qrFor=url;
+    try{new QRCode(qrNode,{text:url,width:220,height:220,colorDark:'#0b1b2b',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){qrNode.innerHTML='<p class="small">QR no disponible: usa el código.</p>'}
+  }
+  box.appendChild(qrNode);
+}
+
+/* acciones del profesor (delegación de eventos) */
+function hostClick(e){
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.kick){delete G.pl[b.dataset.kick];publish(true);return}
+  if(b.dataset.adj){const [i,d]=b.dataset.adj.split(':').map(Number);ajustarPts(i,d);return}
+  if(b.dataset.judge!==undefined){juzgarOral(Number(b.dataset.judge));return}
+  const a=b.dataset.act;if(!a)return;
+  if(a==='start')iniciarPartida();
+  else if(a==='roll')tirarDado();
+  else if(a==='reveal')revelar();
+  else if(a==='next')siguiente();
+  else if(a==='saltar')saltarCarta();
+  else if(a==='mas'){G.deadline+=15000;publish(true)}
+  else if(a==='saltar_turno'){siguiente()}
+  else if(a==='azar')repartirAzar();
+  else if(a==='bots')agregarBots();
+  else if(a==='banco')abrirBanco();
+  else if(a==='full'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+  else if(a==='fin'){if(confirm2('¿Terminar la partida ahora y mostrar el podio?'))terminar()}
+  else if(a==='nuevo'){const room=G.room,cfg=G.cfg,pl=G.pl,teams=G.teams;G=nuevoJuego();G.room=room;G.cfg=cfg;G.pl=pl;G.teams=teams.map(t=>({...t,pos:0,pts:0,laps:0,w:[]}));Object.values(G.pl).forEach(p=>p.s=0);publish(true)}
+}
+function confirm2(msg){return window.confirm(msg)}
+function hostChange(e){
+  const s=e.target.closest('select[data-cfg]');if(!s)return;
+  const k=s.dataset.cfg;G.cfg[k]=Number(s.value);
+  if(k==='nt')Object.values(G.pl).forEach(p=>{if(p.t>=G.cfg.nt)p.t=0});
+  publish(true);
+}
+function hostKeys(e){
+  if(!G||document.querySelector('.modal.on'))return;
+  if(e.target.matches('input,textarea,select'))return;
+  if(e.code==='Space'||e.key==='Enter'){
+    e.preventDefault();
+    if(G.ph==='turn')tirarDado();
+    else if(G.ph==='question')revelar();
+    else if(G.ph==='reveal'||G.ph==='event')siguiente();
+    else if(G.ph==='lobby')iniciarPartida();
+  }
+}
+
+async function iniciarHost(){
+  cargarBanco();
+  document.body.classList.add('is-host');
+  const saved=store.get(HOST_SAVE,null);
+  if(saved&&saved.ph&&saved.ph!=='end'&&Date.now()-(saved.ts||saved.started||0)<6*3600e3||saved&&saved.ph==='lobby'){
+    const ok=await new Promise(r=>{
+      $('#app').innerHTML=`<div class="landing"><div class="lcard"><h1>🌍 La Ruta del Planeta</h1><p class="lead">Hay una partida guardada en este computador (sala <b>${esc(saved.room)}</b>, fase «${esc(saved.ph)}»).</p><div class="row"><button class="btn big pri" id="rs">Continuar esa partida</button><button class="btn big" id="nw">Empezar una nueva</button></div></div></div>`;
+      $('#rs').onclick=()=>r(true);$('#nw').onclick=()=>r(false);
+    });
+    G=ok?saved:nuevoJuego();
+  }else G=nuevoJuego();
+  G.timer=null;
+  $('#app').innerHTML=`<div class="landing"><div class="lcard"><h1>🌍 La Ruta del Planeta</h1><p class="lead">Conectando la sala…</p></div></div>`;
+  TR=await makeTransport(G.room,'host',{onUp,onStatus:s=>{}});
+  if(!TR){
+    $('#app').innerHTML=`<div class="landing"><div class="lcard"><h1>Sin conexión</h1><p class="lead">No pude conectar con el servicio de mensajes en línea. Revisa que el computador tenga internet (y que la red del liceo permita conexiones seguras) y recarga la página.</p><div class="row"><button class="btn big pri" onclick="location.reload()">Reintentar</button></div></div></div>`;
+    return;
+  }
+  TR.onReconnect=()=>{if(G)TR.pubState(pubState())};
+  document.addEventListener('click',hostClick);
+  document.addEventListener('change',hostChange);
+  document.addEventListener('keydown',hostKeys);
+  window.addEventListener('beforeunload',()=>{hostSave()});
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
+  if(G.ph==='question'&&G.card){G.ph='reveal';G.rv={c:G.card.c,e:G.card.e,tr:[],skip:true}}
+  publish(true);
+  setInterval(()=>{if(G&&G.ph!=='lobby'&&G.ph!=='question')TR.pubState(pubState())},8000);
+}
+
+/* ---------- editor del banco ---------- */
+let edTab='preguntas',edFilter='todas';
+function abrirBanco(){renderBanco();$('#modal').classList.add('on')}
+function cerrarBanco(){$('#modal').classList.remove('on')}
+function renderBanco(){
+  const m=$('#modal');
+  const L=BANCO.preguntas;
+  const cats={clima:0,seg:0,mito:0};L.forEach(q=>cats[q.cat]++);
+  const list=edTab==='preguntas'?L.filter(q=>edFilter==='todas'||q.cat===edFilter):[];
+  m.innerHTML=`<div class="mbox"><div class="mhead"><h2>Banco de preguntas</h2><div class="mtabs">
+    <button class="${edTab==='preguntas'?'on':''}" data-ed="tab:preguntas">Preguntas (${L.length})</button><button class="${edTab==='desafios'?'on':''}" data-ed="tab:desafios">Desafíos orales (${BANCO.desafios.length})</button><button class="${edTab==='importar'?'on':''}" data-ed="tab:importar">Pegar desde Excel</button></div><button class="btn sm" data-ed="close">Cerrar</button></div>
+    <div class="mbody">${edTab==='preguntas'?`
+      <div class="mtools"><select id="edf">${[['todas','Todas'],['clima','Cambio climático ('+cats.clima+')'],['seg','Seguridad y prevención ('+cats.seg+')'],['mito','Mito o realidad ('+cats.mito+')']].map(x=>`<option value="${x[0]}"${edFilter===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select>
+      <button class="btn sm pri" data-ed="new:clima">+ Pregunta de clima</button><button class="btn sm pri" data-ed="new:seg">+ Pregunta de seguridad</button><button class="btn sm pri" data-ed="new:mito">+ Mito o realidad</button>
+      <button class="btn sm" data-ed="export">Descargar copia (.json)</button><label class="btn sm">Cargar copia<input type="file" id="edfile" accept=".json" hidden></label><button class="btn sm no" data-ed="reset">Restaurar banco original</button></div>
+      <div class="qlist">${list.map(q=>{const ci=catInfo(q.cat);return `<details class="qitem" data-id="${esc(q.id)}"><summary><span class="qc" style="--c:${ci.c}">${ci.i}</span><span class="qt">${esc(q.q)}</span><em>${esc(q.tema||'')}</em></summary>${qForm(q)}</details>`}).join('')||'<p class="small">No hay preguntas en esta categoría.</p>'}</div>`
+    :edTab==='desafios'?`<div class="mtools"><button class="btn sm pri" data-ed="newd">+ Desafío</button></div><div class="qlist">${BANCO.desafios.map((d,i)=>`<div class="drow"><textarea data-d="${i}" rows="2">${esc(d)}</textarea><button class="btn sm no" data-ed="deld:${i}">Borrar</button></div>`).join('')}</div>`
+    :`<p class="lead">Pega aquí filas copiadas desde Excel o Google Sheets, con estas 8 columnas en este orden:<br><b>categoría</b> (clima, seg o mito) · <b>tema</b> · <b>pregunta</b> · <b>correcta</b> · <b>mala 1</b> · <b>mala 2</b> · <b>mala 3</b> · <b>explicación</b>.<br>Para «mito», la columna correcta es <b>Mito</b> o <b>Realidad</b> y puedes dejar vacías las malas.</p><textarea id="imp" rows="9" placeholder="clima&#9;Efecto invernadero&#9;¿Qué es…?&#9;Respuesta correcta&#9;Mala 1&#9;Mala 2&#9;Mala 3&#9;Explicación"></textarea><div class="mtools"><button class="btn pri" data-ed="import">Agregar al banco</button></div>`}
+    </div></div>`;
+}
+function qForm(q){
+  const mito=q.cat==='mito';
+  return `<div class="qform"><label>Enunciado<textarea data-f="q" rows="2">${esc(q.q)}</textarea></label><label>Tema<input data-f="tema" value="${esc(q.tema||'')}"></label>
+  ${mito?`<label>Esta afirmación es…<select data-f="mito"><option value="1"${q.mito?' selected':''}>Un mito (falsa)</option><option value="0"${!q.mito?' selected':''}>Una realidad (verdadera)</option></select></label>`
+   :`<label>Respuesta correcta<input data-f="ok" value="${esc(q.ok)}"></label><label>Incorrecta 1<input data-f="b0" value="${esc(q.bad[0])}"></label><label>Incorrecta 2<input data-f="b1" value="${esc(q.bad[1])}"></label><label>Incorrecta 3<input data-f="b2" value="${esc(q.bad[2])}"></label>`}
+  <label>Explicación (se muestra al revelar)<textarea data-f="e" rows="2">${esc(q.e||'')}</textarea></label><div class="mtools"><button class="btn sm no" data-ed="del:${esc(q.id)}">Borrar esta pregunta</button></div></div>`;
+}
+function editorEvents(){
+  const m=$('#modal');
+  m.addEventListener('click',e=>{
+    const b=e.target.closest('[data-ed]');if(!b)return;
+    const [a,v]=b.dataset.ed.split(/:(.*)/s);
+    if(a==='close'){cerrarBanco();return}
+    if(a==='tab'){edTab=v;renderBanco();return}
+    if(a==='new'){const q=v==='mito'?{id:'q'+Date.now(),cat:'mito',tema:'',q:'Escribe aquí la afirmación',mito:true,e:''}:{id:'q'+Date.now(),cat:v,tema:'',q:'Escribe aquí la pregunta',ok:'Respuesta correcta',bad:['Incorrecta 1','Incorrecta 2','Incorrecta 3'],e:''};BANCO.preguntas.unshift(q);guardarBanco();edFilter=v;renderBanco();const d=m.querySelector(`[data-id="${q.id}"]`);if(d)d.open=true;return}
+    if(a==='del'){BANCO.preguntas=BANCO.preguntas.filter(q=>q.id!==v);guardarBanco();renderBanco();return}
+    if(a==='newd'){BANCO.desafios.unshift('Escribe aquí el desafío');guardarBanco();renderBanco();return}
+    if(a==='deld'){BANCO.desafios.splice(Number(v),1);guardarBanco();renderBanco();return}
+    if(a==='reset'){if(b.dataset.sure){BANCO=JSON.parse(JSON.stringify(BANCO_BASE));BANCO.preguntas.forEach((q,i)=>q.id='q'+i+'_'+rnd(1e6));guardarBanco();renderBanco();toast('Banco original restaurado')}else{b.dataset.sure='1';b.textContent='Toca de nuevo para confirmar';setTimeout(()=>{b.dataset.sure='';b.textContent='Restaurar banco original'},3000)}return}
+    if(a==='export'){
+      const blob=new Blob([JSON.stringify(BANCO,null,1)],{type:'application/json'});
+      const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='banco-ruta-del-planeta.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
+    if(a==='import'){
+      const rows=($('#imp').value||'').split(/\r?\n/).map(r=>r.split('\t')).filter(r=>r.length>=4&&r[2]&&r[2].trim());
+      let n=0;
+      rows.forEach(r=>{
+        const cat=(r[0]||'').trim().toLowerCase();if(!['clima','seg','mito'].includes(cat))return;
+        const id='q'+Date.now()+'_'+n;
+        if(cat==='mito')BANCO.preguntas.push({id,cat,tema:(r[1]||'').trim(),q:r[2].trim(),mito:/^mito/i.test((r[3]||'').trim()),e:(r[7]||r[4]||'').trim()});
+        else if(r[3]&&r[4]&&r[5]&&r[6])BANCO.preguntas.push({id,cat,tema:(r[1]||'').trim(),q:r[2].trim(),ok:r[3].trim(),bad:[r[4].trim(),r[5].trim(),r[6].trim()],e:(r[7]||'').trim()});
+        else return;
+        n++;
+      });
+      guardarBanco();toast(n?`Se agregaron ${n} preguntas`:'No encontré filas válidas. Revisa el orden de las columnas.');if(n){edTab='preguntas';renderBanco()}return}
+  });
+  m.addEventListener('change',e=>{
+    if(e.target.id==='edf'){edFilter=e.target.value;renderBanco();return}
+    if(e.target.id==='edfile'){
+      const f=e.target.files[0];if(!f)return;
+      f.text().then(t=>{try{const o=JSON.parse(t);if(!o.preguntas||!o.desafios)throw 0;BANCO=o;BANCO.preguntas.forEach((q,i)=>{if(!q.id)q.id='q'+i+'_'+rnd(1e6)});guardarBanco();renderBanco();toast('Copia cargada')}catch(err){toast('Ese archivo no es una copia válida del banco')}});return}
+    saveField(e.target);
+  });
+  m.addEventListener('input',e=>{if(e.target.matches('textarea,input[data-f]'))saveField(e.target)});
+}
+function saveField(el){
+  if(el.dataset.d!==undefined){BANCO.desafios[Number(el.dataset.d)]=el.value;guardarBanco();return}
+  const f=el.dataset.f;if(!f)return;
+  const it=el.closest('.qitem');if(!it)return;
+  const q=BANCO.preguntas.find(x=>x.id===it.dataset.id);if(!q)return;
+  if(f==='mito')q.mito=el.value==='1';
+  else if(/^b[012]$/.test(f))q.bad[Number(f[1])]=el.value;
+  else q[f]=el.value;
+  if(f==='q'||f==='tema'){const s=it.querySelector('.qt'),em=it.querySelector('summary em');if(f==='q'&&s)s.textContent=el.value;if(f==='tema'&&em)em.textContent=el.value}
+  guardarBanco();
+}
+
+/* =====================================================================
+   MODO ESTUDIANTE
+   ===================================================================== */
+let S={pid:null,name:'',team:null,room:'',pub:null,myAns:{},recv:0,joined:false,tryJoin:null};
+function myId(){
+  const st=LOCAL?sessionStorage:localStorage;
+  let id=null;try{id=st.getItem(NS+'-pid')}catch(e){}
+  if(!id){id='p'+Math.random().toString(36).slice(2,10);try{st.setItem(NS+'-pid',id)}catch(e){}}
+  return id}
+function landingEst(msg){
+  const code=(QS.get('sala')||'').toUpperCase();
+  $('#app').innerHTML=`<div class="phone"><div class="landing"><div class="lcard"><h1>🌍 La Ruta del Planeta</h1><p class="lead">Repaso de 3° medio con tu curso.</p>
+    <label class="fld">Código de la sala<input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(code)}" placeholder="ABCD"></label>
+    <button class="btn big pri" id="go">Entrar</button>${msg?`<p class="err">${esc(msg)}</p>`:''}<p class="small">¿Eres el profe? <a href="?profe${LOCAL?'&local':''}">Abrir vista de profesor</a></p></div></div></div>`;
+  $('#go').onclick=()=>{const c=($('#code').value||'').trim().toUpperCase();if(c.length!==4){landingEst('El código tiene 4 letras.');return}conectarEst(c)};
+  if(code.length===4&&!msg)conectarEst(code);
+}
+async function conectarEst(room){
+  S.room=room;S.pid=myId();
+  $('#app').innerHTML=`<div class="phone"><div class="landing"><div class="lcard"><h1>🌍</h1><p class="lead">Buscando la sala <b>${esc(room)}</b>…</p></div></div></div>`;
+  let first=true;
+  const T=await makeTransport(room,'student',{onState:st=>{S.pub=st;S.recv=Date.now();if(first){first=false}renderEst()},onStatus:()=>{}});
+  if(!T){landingEst('No encontré la sala. Revisa el código y que el profe ya la tenga abierta.');return}
+  TR=T;
+  const saved=store.get(NS+'-me-'+room,null);
+  if(saved&&S.pub&&S.pub.pl[S.pid]){S.name=saved.n;S.team=saved.t}
+  renderEst();
+  setInterval(()=>{if(S.pub&&S.pub.ph==='question')renderEstTimer()},250);
+  setInterval(()=>{ // reintento de unión por si se perdió el mensaje
+    if(S.tryJoin&&S.pub&&!(S.pub.pl&&S.pub.pl[S.pid])){TR.pubUp(S.tryJoin)}
+  },2500);
+}
+function enviar(m){TR&&TR.pubUp({...m,id:S.pid})}
+function unirse(){
+  const n=($('#nm').value||'').trim();
+  if(!n){toast('Escribe tu nombre o apodo');return}
+  if(S.team===null||S.team===undefined){toast('Elige tu equipo');return}
+  S.name=n;
+  S.tryJoin={t:'join',id:S.pid,n,team:S.team};
+  store.set(NS+'-me-'+S.room,{n,t:S.team});
+  TR.pubUp(S.tryJoin);
+  $('#jb').textContent='Entrando…';
+}
+function renderEst(){
+  const P=S.pub;if(!P)return;
+  const me=P.pl&&P.pl[S.pid];
+  const app=$('#app');
+  if(!me){
+    if(S.tryJoin&&S.name&&S.team!==null&&P.ph==='lobby'&&false){}
+    const cnt=P.teams.map((_,i)=>Object.values(P.pl).filter(p=>p[1]===i).length);
+    if(!S._joinForm||S._joinPh!==P.ph||S._ncount!==Object.keys(P.pl).length){
+      S._joinForm=true;S._joinPh=P.ph;S._ncount=Object.keys(P.pl).length;
+      const keep=($('#nm')&&$('#nm').value)||S.name||'';
+      app.innerHTML=`<div class="phone"><div class="landing"><div class="lcard"><h1>🌍 La Ruta del Planeta</h1><p class="lead">Sala <b>${esc(P.room)}</b>${P.ph!=='lobby'?' · la partida ya empezó, igual puedes entrar':''}</p>
+      <label class="fld">Tu nombre o apodo<input id="nm" maxlength="18" autocomplete="off" value="${esc(keep)}" placeholder="Ej: Vale"></label>
+      <div class="teampick">${P.teams.map((t,i)=>`<button class="tp${S.team===i?' sel':''}" data-team="${i}" style="--c:${t.c}"><span>${t.e}</span><b>${esc(t.n)}</b><em>${cnt[i]}</em></button>`).join('')}</div>
+      <button class="btn big pri" id="jb">Unirme</button></div></div></div>`;
+      $('#jb').onclick=unirse;
+      app.querySelectorAll('[data-team]').forEach(b=>b.onclick=()=>{S.team=Number(b.dataset.team);S.name=($('#nm').value||'').trim();app.querySelectorAll('.tp').forEach(x=>x.classList.toggle('sel',x===b))});
+    }
+    return;
+  }
+  S._joinForm=false;
+  const team=P.teams[me[1]],ph=P.ph,at=P.at,mine=me[1]===at;
+  const c=P.card;
+  const ranking=P.teams.map((t,i)=>({t,i})).filter(x=>Object.values(P.pl).some(p=>p[1]===x.i)).sort((a,b)=>b.t.pts-a.t.pts);
+  let h=`<div class="phone"><header class="ph" style="--c:${team.c}"><span class="pe">${team.e}</span><div><b>${esc(me[0])}</b><small>${esc(team.n)}</small></div><div class="pp"><b>${team.pts}</b><small>pts equipo</small></div></header><main class="pm">`;
+  if(ph==='lobby'){
+    h+=`<div class="pcard center"><div class="bigemoji">⏳</div><h2>¡Listo, ${esc(me[0])}!</h2><p class="lead">Estás en <b style="color:${team.c}">${team.e} ${esc(team.n)}</b>.<br>Espera a que el profe comience la partida.</p><div class="who">${Object.values(P.pl).filter(p=>p[1]===me[1]).map(p=>`<span class="chip">${esc(p[0])}</span>`).join('')}</div></div>`;
+  }else if(ph==='turn'){
+    const at_=P.teams[at];
+    h+=mine?`<div class="pcard center"><div class="bigemoji">🎲</div><h2>¡Les toca!</h2><p class="lead">Lancen el dado para avanzar en el tablero.</p><button class="btn huge pri" id="roll">Lanzar dado</button></div>`
+      :`<div class="pcard center"><div class="bigemoji">${at_?at_.e:'🎲'}</div><h2>Turno de ${at_?esc(at_.n):'…'}</h2><p class="lead">Mira el proyector. Cuando salga la carta, ¡todos responden!</p></div>`;
+    h+=boardMini(P);
+  }else if(ph==='question'&&c){
+    const key=P.room+'-'+c.n,ans=S.myAns[key];
+    const ci=catInfo(c.cat);
+    h+=`<div class="pcard q" style="--cc:${ci.c}"><div class="cat"><span>${ci.i} ${ci.n}</span><b>${c.pts*(c.x2?2:1)} pts${mine?'':' · rebote 1'}</b></div><h2 class="qtext">${esc(c.q)}</h2>
+      <div class="timer"><i id="tbar"></i><b id="tnum"></b></div><div class="opts">`;
+    c.o.forEach((o,i)=>{
+      const hid=mine&&c.hid&&c.hid.includes(i);
+      h+=`<button class="opt${ans===i?' sel':''}${hid?' hid':''}" data-a="${i}"${ans!==undefined||hid?' disabled':''}><span class="L">${c.o.length===2?(i===0?'✖':'✔'):LETRAS[i]}</span><span class="ot">${esc(o)}</span></button>`;
+    });
+    h+=`</div>`;
+    if(ans!==undefined)h+=`<p class="sent">✔ Respuesta enviada. Esperando a los demás…</p>`;
+    if(mine&&me&&team.w&&team.w.length){
+      h+=`<div class="wild"><small>Comodines de tu equipo (cualquiera puede usarlos)</small><div>${team.w.filter(w=>w!=='escudo').map(w=>`<button class="btn sm" data-w="${w}">${COMODINES[w].i} ${COMODINES[w].n}</button>`).join('')||'<em class="small">Solo tienen Escudo, que se usa solo.</em>'}</div></div>`;
+    }
+    h+=`</div>`;
+  }else if(ph==='reveal'&&P.rv){
+    const rv=P.rv;
+    if(rv.oral){
+      h+=`<div class="pcard center"><div class="bigemoji">🎯</div><h2>${rv.skip?'Carta saltada':rv.pts>=4?'¡Desafío cumplido!':rv.pts>0?'¡Casi!':'Esta vez no se pudo'}</h2><p class="lead">${esc(P.teams[at].e)} ${esc(P.teams[at].n)}: ${rv.pts>0?'+'+rv.pts+' puntos':'0 puntos'}</p></div>`;
+    }else{
+      const my=(P.ak||{})[S.pid],ok=my===rv.c;
+      const myTr=rv.tr.find(x=>x.t===me[1]);
+      h+=`<div class="pcard ${my===undefined?'':ok?'win':'lose'}"><div class="bigemoji">${my===undefined?'⌛':ok?'✅':'❌'}</div><h2>${my===undefined?'No alcanzaste a responder':ok?'¡Correcto!':'Esta vez no'}</h2>
+      <p class="lead">Respuesta correcta: <b>${c.o.length===2?c.o[rv.c]:LETRAS[rv.c]+') '+esc(c.o[rv.c])}</b></p>${rv.e?`<p class="expl">${esc(rv.e)}</p>`:''}
+      ${myTr?`<p class="lead">${esc(team.e)} Tu equipo: ${myTr.ok?'acertó':'no acertó'}${myTr.gain?` · <b>+${myTr.gain} pts</b>`:''}</p>`:''}</div>`;
+    }
+    h+=rankMini(ranking,me[1]);
+  }else if(ph==='oral'&&c){
+    h+=`<div class="pcard center"><div class="cat"><span>🎯 Carta de desafío</span></div><div class="bigemoji">${P.teams[at].e}</div><h2 class="qtext">${esc(c.txt)}</h2><p class="lead">${mine?'¡Les toca a ustedes! El profe decide si lo cumplieron.':'Le toca a '+esc(P.teams[at].n)+'. Miren el proyector.'}</p></div>`;
+  }else if(ph==='event'&&P.ev){
+    h+=`<div class="pcard center"><h2 class="qtext">${esc(P.ev.t)}</h2><p class="lead">${esc(P.ev.x)}</p>${P.ev.lines&&P.ev.lines.length?`<ul class="fx">${P.ev.lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div>`+rankMini(ranking,me[1]);
+  }else if(ph==='end'){
+    const pos=ranking.findIndex(x=>x.i===me[1])+1;
+    const mvp=Object.entries(P.pl).sort((a,b)=>b[1][2]-a[1][2])[0];
+    h+=`<div class="pcard center"><div class="bigemoji">${pos===1?'🏆':pos===2?'🥈':pos===3?'🥉':'🌍'}</div><h2>${pos===1?'¡Ganaron!':'¡Gracias por jugar!'}</h2><p class="lead">${esc(team.n)} terminó en el lugar <b>${pos}</b> con <b>${team.pts}</b> puntos.</p><p class="lead">Tus respuestas correctas: <b>${me[2]}</b></p></div>`+rankMini(ranking,me[1]);
+  }
+  h+=`</main></div>`;
+  app.innerHTML=h;
+  const r=$('#roll');if(r)r.onclick=()=>{r.disabled=true;r.textContent='Lanzando…';enviar({t:'roll',tn:P.tn});setTimeout(()=>{if(r)r.disabled=false;r.textContent='Lanzar dado'},3000)};
+  app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+    const i=Number(b.dataset.a),key=P.room+'-'+c.n;
+    S.myAns[key]=i;enviar({t:'ans',qn:c.n,i});renderEst();
+    const retry=()=>{const st=S.pub;if(st&&st.ph==='question'&&st.card&&st.card.n===c.n&&!st.ans.includes(S.pid)){enviar({t:'ans',qn:c.n,i});setTimeout(retry,1500)}};setTimeout(retry,1500);
+  });
+  app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{enviar({t:'wild',w:b.dataset.w,tn:c.n});b.disabled=true});
+  renderEstTimer();
+}
+function renderEstTimer(){
+  const P=S.pub;if(!P||P.ph!=='question')return;
+  const rem=Math.max(0,P.rem-(Date.now()-S.recv));
+  const b=$('#tbar'),n=$('#tnum');if(!b)return;
+  const dur=Math.max(P.cfg.secs*1000,P.rem);
+  b.style.width=(rem/dur*100)+'%';b.classList.toggle('low',rem<6000);n.textContent=Math.ceil(rem/1000);
+}
+function rankMini(r,mine){
+  return `<div class="rank"><h3>Puntajes</h3>${r.map((x,k)=>`<div class="rrow${x.i===mine?' me':''}" style="--c:${x.t.c}"><span>${k+1}</span><span>${x.t.e} ${esc(x.t.n)}</span><b>${x.t.pts}</b></div>`).join('')}</div>`;
+}
+function boardMini(P){
+  const r=P.teams.map((t,i)=>({t,i})).filter(x=>Object.values(P.pl).some(p=>p[1]===x.i)).sort((a,b)=>b.t.pts-a.t.pts);
+  return rankMini(r,(P.pl[S.pid]||[])[1]);
+}
+
+/* ---------- arranque ---------- */
+function boot(){
+  editorEvents();
+  if(QS.has('profe'))iniciarHost();
+  else landingEst();
+}
+document.addEventListener('DOMContentLoaded',boot);
+
+</script></body></html>
